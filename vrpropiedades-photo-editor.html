@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VRpropiedades.cl — Editor Fotográfico Profesional</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gold: #C8A96E;
+  --gold-dim: rgba(200,169,110,0.15);
+  --gold-border: rgba(200,169,110,0.25);
+  --bg: #0A0A0A;
+  --bg2: #111111;
+  --bg3: #181818;
+  --bg4: #202020;
+  --bg5: #282828;
+  --text: #F2EDE6;
+  --muted: #7A7570;
+  --muted2: #4A4540;
+  --green: #5DBF8A;
+  --red: #E06060;
+  --r: 10px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;font-weight:300;min-height:100vh;overflow-x:hidden}
+
+/* TOPBAR */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 28px;height:58px;
+  background:rgba(10,10,10,0.95);backdrop-filter:blur(24px);
+  border-bottom:1px solid var(--gold-border);
+  position:sticky;top:0;z-index:200;
+}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-mark{
+  width:32px;height:32px;border-radius:7px;
+  background:linear-gradient(135deg,var(--gold),#7a5c28);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Playfair Display',serif;font-size:14px;font-weight:600;color:#fff;
+}
+.logo-name{font-family:'Playfair Display',serif;font-size:17px;font-weight:400;letter-spacing:.3px}
+.logo-name b{color:var(--gold);font-weight:400}
+.topbar-center{
+  font-size:11px;font-weight:500;letter-spacing:2.5px;text-transform:uppercase;
+  color:var(--muted);
+}
+.topbar-right{display:flex;gap:10px;align-items:center}
+.btn-sm{
+  padding:7px 16px;border-radius:6px;font-family:'Outfit',sans-serif;
+  font-size:12px;font-weight:500;letter-spacing:.8px;text-transform:uppercase;
+  cursor:pointer;transition:all .2s;border:none;
+}
+.btn-outline{background:transparent;border:1px solid var(--gold-border);color:var(--gold)}
+.btn-outline:hover{background:var(--gold-dim);border-color:var(--gold)}
+.btn-gold{background:linear-gradient(135deg,var(--gold),#8a6028);color:#fff}
+.btn-gold:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(200,169,110,.3)}
+.btn-gold:disabled{opacity:.4;cursor:not-allowed;transform:none}
+
+/* LAYOUT */
+.app{display:grid;grid-template-columns:260px 1fr 280px;height:calc(100vh - 58px)}
+
+/* LEFT PANEL */
+.panel-left{
+  background:var(--bg2);border-right:1px solid var(--gold-border);
+  overflow-y:auto;padding:20px 16px;
+  scrollbar-width:thin;scrollbar-color:var(--bg5) transparent;
+}
+
+.panel-section{margin-bottom:24px}
+.panel-section-title{
+  font-size:10px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;
+  color:var(--gold);margin-bottom:12px;padding-bottom:8px;
+  border-bottom:1px solid var(--gold-border);
+  display:flex;align-items:center;gap:6px;
+}
+
+/* SPACE SELECTOR */
+.space-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.space-chip{
+  background:var(--bg3);border:1px solid var(--bg5);border-radius:7px;
+  padding:8px 10px;cursor:pointer;transition:all .2s;
+  display:flex;align-items:center;gap:6px;
+  font-size:12px;color:var(--muted);
+}
+.space-chip:hover{border-color:var(--gold-border);color:var(--text)}
+.space-chip.active{background:var(--gold-dim);border-color:var(--gold);color:var(--gold)}
+.space-chip .e{font-size:14px}
+
+/* SLIDERS */
+.slider-row{margin-bottom:14px}
+.slider-label{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.slider-label span{font-size:12px;color:var(--muted)}
+.slider-label .val{
+  font-size:11px;font-weight:600;color:var(--gold);
+  background:var(--gold-dim);padding:2px 7px;border-radius:4px;min-width:36px;text-align:center;
+}
+input[type=range]{
+  -webkit-appearance:none;width:100%;height:3px;
+  background:var(--bg5);border-radius:2px;outline:none;cursor:pointer;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:14px;height:14px;border-radius:50%;
+  background:var(--gold);border:2px solid var(--bg2);cursor:pointer;
+  transition:transform .15s;
+}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.3)}
+
+/* PRESETS */
+.preset-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.preset-btn{
+  background:var(--bg3);border:1px solid var(--bg5);border-radius:7px;
+  padding:9px 10px;cursor:pointer;transition:all .2s;
+  font-size:11px;font-weight:500;color:var(--muted);text-align:center;
+  font-family:'Outfit',sans-serif;
+}
+.preset-btn:hover{border-color:var(--gold-border);color:var(--text)}
+.preset-btn.active{background:var(--gold-dim);border-color:var(--gold);color:var(--gold)}
+
+/* CENTER CANVAS */
+.canvas-area{
+  background:var(--bg);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;position:relative;overflow:hidden;
+}
+
+.canvas-area::before{
+  content:'';position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse at 20% 20%, rgba(200,169,110,.04) 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 80%, rgba(200,169,110,.03) 0%, transparent 60%);
+  pointer-events:none;
+}
+
+/* Upload drop zone */
+.drop-zone{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:16px;padding:48px;text-align:center;cursor:pointer;
+  border:1.5px dashed var(--gold-border);border-radius:16px;
+  transition:all .3s;max-width:440px;width:90%;
+  background:rgba(255,255,255,.01);
+}
+.drop-zone:hover,.drop-zone.drag{border-color:var(--gold);background:var(--gold-dim)}
+.drop-zone input{display:none}
+.drop-icon{
+  width:64px;height:64px;background:var(--bg3);border:1px solid var(--gold-border);
+  border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:28px;
+}
+.drop-zone h3{font-family:'Playfair Display',serif;font-size:22px;font-weight:400}
+.drop-zone p{font-size:13px;color:var(--muted);line-height:1.6}
+
+/* Canvas wrapper */
+.canvas-wrap{
+  display:none;flex-direction:column;align-items:center;gap:16px;
+  width:100%;height:100%;padding:24px;
+}
+.canvas-wrap.visible{display:flex}
+
+.canvas-container{
+  position:relative;flex:1;width:100%;max-height:calc(100vh - 200px);
+  display:flex;align-items:center;justify-content:center;
+}
+canvas{
+  max-width:100%;max-height:100%;
+  border-radius:10px;
+  box-shadow:0 20px 60px rgba(0,0,0,.6);
+  display:block;
+}
+
+/* Compare slider */
+.compare-wrap{position:relative;display:inline-block;border-radius:10px;overflow:hidden}
+.compare-wrap canvas{display:block}
+.compare-overlay{
+  position:absolute;top:0;left:0;height:100%;
+  overflow:hidden;pointer-events:none;
+  border-right:2px solid var(--gold);
+}
+.compare-overlay canvas{position:absolute;top:0;left:0}
+.compare-handle{
+  position:absolute;top:50%;transform:translateY(-50%);
+  width:36px;height:36px;border-radius:50%;
+  background:var(--gold);border:3px solid #fff;
+  display:flex;align-items:center;justify-content:center;
+  cursor:ew-resize;box-shadow:0 4px 16px rgba(0,0,0,.5);
+  font-size:13px;color:#fff;font-weight:600;user-select:none;
+  transition:transform .15s;
+}
+.compare-handle:hover{transform:translateY(-50%) scale(1.1)}
+
+/* Canvas toolbar */
+.canvas-toolbar{
+  display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;
+}
+.tool-btn{
+  padding:7px 14px;border-radius:7px;font-family:'Outfit',sans-serif;
+  font-size:11px;font-weight:500;letter-spacing:.8px;text-transform:uppercase;
+  cursor:pointer;transition:all .2s;border:1px solid var(--bg5);
+  background:var(--bg3);color:var(--muted);
+}
+.tool-btn:hover{border-color:var(--gold-border);color:var(--text)}
+.tool-btn.active{background:var(--gold-dim);border-color:var(--gold);color:var(--gold)}
+
+/* RIGHT PANEL */
+.panel-right{
+  background:var(--bg2);border-left:1px solid var(--gold-border);
+  overflow-y:auto;padding:20px 16px;
+  scrollbar-width:thin;scrollbar-color:var(--bg5) transparent;
+}
+
+/* AI Section */
+.ai-btn{
+  width:100%;padding:14px;border-radius:var(--r);
+  background:linear-gradient(135deg,var(--gold),#7a5c28);
+  border:none;color:#fff;font-family:'Outfit',sans-serif;
+  font-size:12px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;
+  cursor:pointer;transition:all .3s;margin-bottom:14px;
+}
+.ai-btn:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(200,169,110,.3)}
+.ai-btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+
+.ai-spinner{display:none;text-align:center;padding:24px}
+.ai-spinner.visible{display:block}
+.spin{
+  width:32px;height:32px;border:2px solid var(--bg5);border-top-color:var(--gold);
+  border-radius:50%;animation:spin .7s linear infinite;margin:0 auto 10px;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.ai-output{display:none;margin-bottom:16px}
+.ai-output.visible{display:block}
+.ai-output-inner{
+  background:var(--bg3);border:1px solid var(--gold-border);border-radius:var(--r);
+  padding:16px;font-size:12px;line-height:1.8;color:var(--text);
+  max-height:380px;overflow-y:auto;
+  scrollbar-width:thin;scrollbar-color:var(--bg5) transparent;
+}
+.ai-output-inner::before{
+  content:'';display:block;width:2px;background:linear-gradient(var(--gold),transparent);
+  position:absolute;left:0;top:0;bottom:0;
+}
+
+/* Score bar */
+.score-row{
+  display:flex;align-items:center;gap:10px;margin-bottom:10px;
+  background:var(--bg3);border:1px solid var(--bg5);border-radius:8px;padding:10px 14px;
+}
+.score-label{font-size:11px;color:var(--muted);flex:1}
+.score-bar{flex:2;height:4px;background:var(--bg5);border-radius:2px;overflow:hidden}
+.score-fill{height:100%;background:linear-gradient(90deg,var(--gold),#5DBF8A);border-radius:2px;transition:width .6s}
+.score-num{font-size:12px;font-weight:600;color:var(--gold);min-width:28px;text-align:right}
+
+/* Prompt box */
+.prompt-display{
+  background:var(--bg3);border:1px solid var(--gold-border);border-radius:var(--r);
+  padding:14px;font-size:11.5px;line-height:1.8;color:var(--text);
+  margin-bottom:10px;position:relative;
+}
+.prompt-display::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:2px;
+  background:linear-gradient(to bottom,var(--gold),transparent);border-radius:2px;
+}
+
+/* Export section */
+.export-options{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.export-opt{
+  background:var(--bg3);border:1px solid var(--bg5);border-radius:7px;
+  padding:10px;cursor:pointer;transition:all .2s;text-align:center;
+}
+.export-opt:hover{border-color:var(--gold-border)}
+.export-opt.active{background:var(--gold-dim);border-color:var(--gold)}
+.export-opt .eo-label{font-size:11px;font-weight:600;color:var(--text);margin-bottom:2px}
+.export-opt .eo-desc{font-size:10px;color:var(--muted)}
+
+.export-btn{
+  width:100%;padding:13px;border-radius:var(--r);
+  background:linear-gradient(135deg,#2a6a4a,#1a4a30);
+  border:none;color:#fff;font-family:'Outfit',sans-serif;
+  font-size:12px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;
+  cursor:pointer;transition:all .3s;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.export-btn:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(93,191,138,.25)}
+.export-btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+
+/* Reset btn */
+.reset-btn{
+  width:100%;padding:10px;border-radius:var(--r);
+  background:transparent;border:1px solid var(--muted2);
+  color:var(--muted);font-family:'Outfit',sans-serif;
+  font-size:11px;font-weight:500;letter-spacing:1px;text-transform:uppercase;
+  cursor:pointer;transition:all .2s;margin-top:8px;
+}
+.reset-btn:hover{border-color:var(--red);color:var(--red)}
+
+/* Canva btn */
+.canva-btn{
+  width:100%;padding:14px;border-radius:var(--r);
+  background:linear-gradient(135deg,#7D2AE8,#5A1DB5);
+  border:none;color:#fff;font-family:'Outfit',sans-serif;
+  font-size:12px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;
+  cursor:pointer;transition:all .3s;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.canva-btn:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(125,42,232,.35)}
+.canva-btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.canva-btn svg{width:18px;height:18px;fill:white}
+
+.canva-status{
+  margin-top:10px;padding:10px 14px;border-radius:8px;
+  font-size:12px;line-height:1.6;display:none;
+}
+.canva-status.success{background:rgba(93,191,138,.12);border:1px solid rgba(93,191,138,.3);color:#5DBF8A;display:block}
+.canva-status.error{background:rgba(224,96,96,.12);border:1px solid rgba(224,96,96,.3);color:#E06060;display:block}
+.canva-status.loading{background:var(--bg3);border:1px solid var(--bg5);color:var(--muted);display:block}
+.canva-link{
+  display:inline-flex;align-items:center;gap:5px;
+  color:#7D2AE8;font-weight:500;text-decoration:none;font-size:12px;
+  margin-top:6px;
+}
+.canva-link:hover{text-decoration:underline}
+
+/* Watermark toggle */
+.toggle-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 14px;background:var(--bg3);border:1px solid var(--bg5);
+  border-radius:8px;margin-bottom:10px;
+}
+.toggle-row span{font-size:12px;color:var(--muted)}
+.toggle{position:relative;width:36px;height:20px}
+.toggle input{opacity:0;width:0;height:0}
+.toggle-track{
+  position:absolute;inset:0;border-radius:10px;background:var(--bg5);
+  cursor:pointer;transition:.2s;
+}
+.toggle input:checked + .toggle-track{background:var(--gold)}
+.toggle-track::after{
+  content:'';position:absolute;width:14px;height:14px;
+  border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s;
+}
+.toggle input:checked + .toggle-track::after{transform:translateX(16px)}
+
+/* Info chip */
+.info-chip{
+  display:inline-flex;align-items:center;gap:5px;
+  background:var(--bg3);border:1px solid var(--bg5);border-radius:6px;
+  padding:4px 10px;font-size:10px;color:var(--muted);margin-bottom:10px;
+}
+.info-chip .dot{width:6px;height:6px;border-radius:50%;background:var(--green)}
+
+/* Divider */
+.divider{height:1px;background:var(--gold-border);margin:16px 0}
+
+@media(max-width:1100px){
+  .app{grid-template-columns:220px 1fr 240px}
+}
+@media(max-width:800px){
+  .app{grid-template-columns:1fr;grid-template-rows:auto 1fr auto}
+  .panel-left,.panel-right{max-height:320px}
+  .topbar-center{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="logo">
+    <div class="logo-mark">VR</div>
+    <div class="logo-name">VR<b>propiedades</b>.cl</div>
+  </div>
+  <div class="topbar-center">Editor Fotográfico Profesional</div>
+  <div class="topbar-right">
+    <button class="btn-sm btn-outline" onclick="resetAll()">↺ Reiniciar</button>
+    <button class="btn-sm btn-gold" id="exportTopBtn" onclick="exportImage()" disabled>↓ Exportar</button>
+  </div>
+</header>
+
+<div class="app">
+
+<!-- ═══════════════ LEFT PANEL ═══════════════ -->
+<aside class="panel-left">
+
+  <!-- Space type -->
+  <div class="panel-section">
+    <div class="panel-section-title">🏠 Tipo de Espacio</div>
+    <div class="space-grid" id="spaceGrid">
+      <div class="space-chip active" data-space="living" onclick="setSpace(this)"><span class="e">🛋️</span>Living</div>
+      <div class="space-chip" data-space="cocina" onclick="setSpace(this)"><span class="e">🍳</span>Cocina</div>
+      <div class="space-chip" data-space="dormitorio" onclick="setSpace(this)"><span class="e">🛏️</span>Dormitorio</div>
+      <div class="space-chip" data-space="bano" onclick="setSpace(this)"><span class="e">🚿</span>Baño</div>
+      <div class="space-chip" data-space="terraza" onclick="setSpace(this)"><span class="e">🌿</span>Terraza</div>
+      <div class="space-chip" data-space="exterior" onclick="setSpace(this)"><span class="e">🏠</span>Fachada</div>
+      <div class="space-chip" data-space="mar" onclick="setSpace(this)"><span class="e">🌊</span>Vista Mar</div>
+      <div class="space-chip" data-space="lujo" onclick="setSpace(this)"><span class="e">💎</span>Lujo</div>
+      <div class="space-chip" data-space="nocturna" onclick="setSpace(this)"><span class="e">🌙</span>Nocturna</div>
+      <div class="space-chip" data-space="celular" onclick="setSpace(this)"><span class="e">📱</span>Celular</div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Presets -->
+  <div class="panel-section">
+    <div class="panel-section-title">✦ Filtros Preset</div>
+    <div class="preset-grid">
+      <button class="preset-btn active" onclick="applyPreset('neutral',this)">Neutral</button>
+      <button class="preset-btn" onclick="applyPreset('luminoso',this)">Luminoso</button>
+      <button class="preset-btn" onclick="applyPreset('calido',this)">Cálido</button>
+      <button class="preset-btn" onclick="applyPreset('fresco',this)">Fresco</button>
+      <button class="preset-btn" onclick="applyPreset('dramatico',this)">Dramático</button>
+      <button class="preset-btn" onclick="applyPreset('lujo',this)">Lujo</button>
+      <button class="preset-btn" onclick="applyPreset('airbnb',this)">Airbnb</button>
+      <button class="preset-btn" onclick="applyPreset('noche',this)">Noche</button>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Manual sliders -->
+  <div class="panel-section">
+    <div class="panel-section-title">⚙ Ajustes Manuales</div>
+
+    <div class="slider-row">
+      <div class="slider-label"><span>☀ Brillo</span><span class="val" id="vBrillo">0</span></div>
+      <input type="range" id="sBrillo" min="-100" max="100" value="0" oninput="updateSlider('Brillo',this.value)">
+    </div>
+    <div class="slider-row">
+      <div class="slider-label"><span>◑ Contraste</span><span class="val" id="vContraste">0</span></div>
+      <input type="range" id="sContraste" min="-100" max="100" value="0" oninput="updateSlider('Contraste',this.value)">
+    </div>
+    <div class="slider-row">
+      <div class="slider-label"><span>◎ Saturación</span><span class="val" id="vSaturacion">0</span></div>
+      <input type="range" id="sSaturacion" min="-100" max="100" value="0" oninput="updateSlider('Saturacion',this.value)">
+    </div>
+    <div class="slider-row">
+      <div class="slider-label"><span>◐ Exposición</span><span class="val" id="vExposicion">0</span></div>
+      <input type="range" id="sExposicion" min="-100" max="100" value="0" oninput="updateSlider('Exposicion',this.value)">
+    </div>
+    <div class="slider-row">
+      <div class="slider-label"><span>▲ Sombras</span><span class="val" id="vSombras">0</span></div>
+      <input type="range" id="sSombras" min="-100" max="100" value="0" oninput="updateSlider('Sombras',this.value)">
+    </div>
+    <div class="slider-row">
+      <div class="slider-label"><span>△ Luces</span><span class="val" id="vLuces">0</span></div>
+      <input type="range" id="sLuces" min="-100" max="100" value="0" oninput="updateSlider('Luces',this.value)">
+    </div>
+    <div class="slider-row">
+      <div class="slider-label"><span>⬡ Nitidez</span><span class="val" id="vNitidez">0</span></div>
+      <input type="range" id="sNitidez" min="0" max="100" value="0" oninput="updateSlider('Nitidez',this.value)">
+    </div>
+    <div class="slider-row">
+      <div class="slider-label"><span>⊕ Temperatura</span><span class="val" id="vTemperatura">0</span></div>
+      <input type="range" id="sTemperatura" min="-100" max="100" value="0" oninput="updateSlider('Temperatura',this.value)">
+    </div>
+    <div class="slider-row">
+      <div class="slider-label"><span>⊗ Viñeta</span><span class="val" id="vVigneta">0</span></div>
+      <input type="range" id="sVigneta" min="0" max="100" value="0" oninput="updateSlider('Vigneta',this.value)">
+    </div>
+  </div>
+
+</aside>
+
+<!-- ═══════════════ CENTER CANVAS ═══════════════ -->
+<main class="canvas-area" id="canvasArea">
+
+  <!-- Drop zone -->
+  <div class="drop-zone" id="dropZone">
+    <div class="drop-icon">📷</div>
+    <h3>Arrastra tu fotografía</h3>
+    <p>O haz clic para seleccionar<br>JPG · PNG · WEBP · hasta 30MB</p>
+    <input type="file" id="fileInput" accept="image/*" onchange="loadImage(event)">
+  </div>
+
+  <!-- Canvas workspace -->
+  <div class="canvas-wrap" id="canvasWrap">
+    <div class="canvas-container" id="canvasContainer">
+      <!-- canvas injected by JS -->
+    </div>
+    <div class="canvas-toolbar">
+      <button class="tool-btn active" id="btnEdit" onclick="setMode('edit')">✏ Editar</button>
+      <button class="tool-btn" id="btnCompare" onclick="setMode('compare')">◫ Comparar</button>
+      <button class="tool-btn" id="btnCrop" onclick="setMode('crop')">✂ Recortar</button>
+      <span style="font-size:11px;color:var(--muted);padding:0 6px" id="imgInfo"></span>
+    </div>
+  </div>
+
+</main>
+
+<!-- ═══════════════ RIGHT PANEL ═══════════════ -->
+<aside class="panel-right">
+
+  <!-- AI Analysis -->
+  <div class="panel-section">
+    <div class="panel-section-title">🤖 Análisis con IA</div>
+    <button class="ai-btn" id="aiBtn" onclick="analyzeWithAI()" disabled>
+      ✦ Analizar Fotografía con IA
+    </button>
+
+    <div class="ai-spinner" id="aiSpinner">
+      <div class="spin"></div>
+      <p style="font-size:11px;color:var(--muted)">Analizando imagen...</p>
+    </div>
+
+    <div class="ai-output" id="aiOutput">
+      <div class="score-row">
+        <span class="score-label">Calidad actual</span>
+        <div class="score-bar"><div class="score-fill" id="scoreBar" style="width:0%"></div></div>
+        <span class="score-num" id="scoreNum">—</span>
+      </div>
+      <div class="score-row">
+        <span class="score-label">Potencial editado</span>
+        <div class="score-bar"><div class="score-fill" id="scorePotBar" style="width:0%;background:linear-gradient(90deg,#5DBF8A,#3a9f6a)"></div></div>
+        <span class="score-num" id="scorePotNum">—</span>
+      </div>
+      <div class="ai-output-inner" id="aiText"></div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Prompt for external tools -->
+  <div class="panel-section">
+    <div class="panel-section-title">📋 Prompt Profesional</div>
+    <div class="info-chip"><span class="dot"></span>Listo para Adobe Firefly / Midjourney</div>
+    <div class="prompt-display" id="promptDisplay">Selecciona un tipo de espacio para ver el prompt optimizado.</div>
+    <button class="btn-sm btn-outline" style="width:100%;margin-bottom:0" onclick="copyPrompt()">Copiar Prompt</button>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Export -->
+  <div class="panel-section">
+    <div class="panel-section-title">⬇ Exportar para Web</div>
+
+    <div class="export-options">
+      <div class="export-opt active" data-quality="web" onclick="setExport(this,'web')">
+        <div class="eo-label">Web</div>
+        <div class="eo-desc">1920px · 85%</div>
+      </div>
+      <div class="export-opt" data-quality="hd" onclick="setExport(this,'hd')">
+        <div class="eo-label">HD</div>
+        <div class="eo-desc">2560px · 92%</div>
+      </div>
+      <div class="export-opt" data-quality="portal" onclick="setExport(this,'portal')">
+        <div class="eo-label">Portal</div>
+        <div class="eo-desc">1280px · 80%</div>
+      </div>
+      <div class="export-opt" data-quality="redes" onclick="setExport(this,'redes')">
+        <div class="eo-label">Redes</div>
+        <div class="eo-desc">1080px · 90%</div>
+      </div>
+    </div>
+
+    <div class="toggle-row">
+      <span>Marca de agua VRpropiedades</span>
+      <label class="toggle">
+        <input type="checkbox" id="watermarkToggle" onchange="applyFilters()">
+        <div class="toggle-track"></div>
+      </label>
+    </div>
+
+    <button class="export-btn" id="exportBtn" onclick="exportImage()" disabled>
+      ⬇ Descargar Imagen Optimizada
+    </button>
+    <button class="reset-btn" onclick="resetAll()">↺ Reiniciar Todo</button>
+  </div>
+
+
+  <div class="divider"></div>
+  <div class="panel-section">
+    <div class="panel-section-title">&#x1F7E3; Enviar a Canva</div>
+    <div style="background:var(--bg3);border:1px solid var(--bg5);border-radius:8px;padding:12px 14px;margin-bottom:12px">
+      <div style="font-size:11px;color:var(--muted);margin-bottom:8px;letter-spacing:.5px">TIPO DE DISENO EN CANVA</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px" id="canvaTypeGrid">
+        <div class="export-opt active" data-ctype="real_estate_flyer" onclick="setCanvaType(this,'real_estate_flyer')">
+          <div class="eo-label">Flyer</div><div class="eo-desc">Inmobiliario</div>
+        </div>
+        <div class="export-opt" data-ctype="instagram_post" onclick="setCanvaType(this,'instagram_post')">
+          <div class="eo-label">Instagram</div><div class="eo-desc">Post 1:1</div>
+        </div>
+        <div class="export-opt" data-ctype="facebook_post" onclick="setCanvaType(this,'facebook_post')">
+          <div class="eo-label">Facebook</div><div class="eo-desc">Post</div>
+        </div>
+        <div class="export-opt" data-ctype="presentation" onclick="setCanvaType(this,'presentation')">
+          <div class="eo-label">Presentacion</div><div class="eo-desc">16:9</div>
+        </div>
+      </div>
+    </div>
+    <button class="canva-btn" id="canvaBtn" onclick="sendToCanva()" disabled>
+      &#x1F3A8; Abrir en Canva
+    </button>
+    <div class="canva-status" id="canvaStatus"></div>
+  </div>
+</aside>
+
+</div>
+
+<!-- Hidden canvases -->
+<canvas id="originalCanvas" style="display:none"></canvas>
+<canvas id="workCanvas" style="display:none"></canvas>
+
+<script>
+// ─── STATE ───────────────────────────────────────────────
+let originalImage = null;
+let currentMode = 'edit';
+let exportQuality = 'web';
+let currentSpace = 'living';
+let isComparing = false;
+let compareX = 0.5;
+let adjustments = { Brillo:0, Contraste:0, Saturacion:0, Exposicion:0, Sombras:0, Luces:0, Nitidez:0, Temperatura:0, Vigneta:0 };
+
+const PRESETS = {
+  neutral:    { Brillo:0,   Contraste:0,  Saturacion:0,  Exposicion:0,  Sombras:0,  Luces:0,  Nitidez:0,  Temperatura:0,  Vigneta:0  },
+  luminoso:   { Brillo:20,  Contraste:10, Saturacion:10, Exposicion:15, Sombras:25, Luces:-5, Nitidez:20, Temperatura:5,  Vigneta:10 },
+  calido:     { Brillo:10,  Contraste:8,  Saturacion:15, Exposicion:8,  Sombras:15, Luces:0,  Nitidez:15, Temperatura:30, Vigneta:20 },
+  fresco:     { Brillo:5,   Contraste:15, Saturacion:5,  Exposicion:5,  Sombras:10, Luces:-8, Nitidez:25, Temperatura:-20,Vigneta:5  },
+  dramatico:  { Brillo:-5,  Contraste:35, Saturacion:20, Exposicion:-5, Sombras:-20,Luces:-15,Nitidez:30, Temperatura:-5, Vigneta:40 },
+  lujo:       { Brillo:5,   Contraste:20, Saturacion:8,  Exposicion:5,  Sombras:20, Luces:-10,Nitidez:20, Temperatura:10, Vigneta:30 },
+  airbnb:     { Brillo:15,  Contraste:5,  Saturacion:20, Exposicion:12, Sombras:30, Luces:-5, Nitidez:15, Temperatura:15, Vigneta:8  },
+  noche:      { Brillo:25,  Contraste:15, Saturacion:-5, Exposicion:20, Sombras:40, Luces:-20,Nitidez:10, Temperatura:20, Vigneta:50 }
+};
+
+const PROMPTS = {
+  living:    'Editar living inmobiliario premium para VRpropiedades.cl. Amplitud, luminosidad, textura de muebles y profundidad. Estilo revista inmobiliaria, moderno y acogedor. Colores naturales sin HDR excesivo.',
+  cocina:    'Editar cocina premium para VRpropiedades.cl. Resaltar limpieza, diseño y acabados. Iluminación sobre muebles y electrodomésticos. Aspecto moderno, sofisticado y comercial.',
+  dormitorio:'Editar dormitorio catálogo premium para VRpropiedades.cl. Luz natural, sensación de descanso. Realzar textiles y madera. Atmósfera cálida y acogedora sin sobreedición.',
+  bano:      'Editar baño inmobiliario premium para VRpropiedades.cl. Limpieza, amplitud y reflejos. Mejorar cerámicas y detalles arquitectónicos. Moderno y elegante.',
+  terraza:   'Editar terraza o balcón premium para VRpropiedades.cl. Iluminación exterior, cielo y profundidad. Exclusividad, bienestar y amplitud visual con colores reales.',
+  exterior:  'Editar fachada de propiedad para VRpropiedades.cl. Mejorar arquitectura, jardín, iluminación y contraste. Verticales correctas, elegante y ordenado.',
+  mar:       'Editar propiedad con vista al mar para VRpropiedades.cl. Realzar mar, cielo y profundidad sin exagerar colores. Luminoso, sofisticado y aspiracional.',
+  lujo:      'Editar propiedad de lujo estilo revista internacional para VRpropiedades.cl. Iluminación premium, materiales nobles, composición refinada y exclusiva.',
+  nocturna:  'Editar fotografía nocturna para VRpropiedades.cl. Equilibrio de color, luces cálidas, nitidez. Elegante sin ruido digital. Cálido y sofisticado.',
+  celular:   'Transformar foto de celular en imagen profesional inmobiliaria para VRpropiedades.cl. Corregir ruido, perspectiva, nitidez y exposición. Resultado de estudio fotográfico.'
+};
+
+// ─── IMAGE LOAD ───────────────────────────────────────────
+const dropZone = document.getElementById('dropZone');
+dropZone.addEventListener('click', () => document.getElementById('fileInput').click());
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault(); dropZone.classList.remove('drag');
+  const f = e.dataTransfer.files[0];
+  if (f && f.type.startsWith('image/')) loadFile(f);
+});
+
+function loadImage(e) { loadFile(e.target.files[0]); }
+
+function loadFile(file) {
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const img = new Image();
+    img.onload = () => {
+      originalImage = img;
+      const oc = document.getElementById('originalCanvas');
+      oc.width = img.width; oc.height = img.height;
+      oc.getContext('2d').drawImage(img, 0, 0);
+      document.getElementById('dropZone').style.display = 'none';
+      document.getElementById('canvasWrap').classList.add('visible');
+      document.getElementById('imgInfo').textContent = `${img.width}×${img.height}px`;
+      document.getElementById('aiBtn').disabled = false;
+      document.getElementById('exportBtn').disabled = false;
+      document.getElementById('exportTopBtn').disabled = false;
+      document.getElementById('canvaBtn').disabled = false;
+      applyFilters();
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+// ─── FILTER ENGINE ────────────────────────────────────────
+function applyFilters() {
+  if (!originalImage) return;
+  const oc = document.getElementById('originalCanvas');
+  const wc = document.getElementById('workCanvas');
+  wc.width = oc.width; wc.height = oc.height;
+  const ctx = wc.getContext('2d');
+  ctx.drawImage(oc, 0, 0);
+
+  const id = ctx.getImageData(0, 0, wc.width, wc.height);
+  const d = id.data;
+  const { Brillo, Contraste, Saturacion, Exposicion, Sombras, Luces, Nitidez, Temperatura, Vigneta } = adjustments;
+
+  const brightness = Brillo / 100;
+  const contrast = (Contraste + 100) / 100;
+  const saturation = (Saturacion + 100) / 100;
+  const exposure = Math.pow(2, Exposicion / 50);
+  const warmth = Temperatura / 100;
+
+  for (let i = 0; i < d.length; i += 4) {
+    let r = d[i] / 255, g = d[i+1] / 255, b = d[i+2] / 255;
+
+    // Exposure
+    r *= exposure; g *= exposure; b *= exposure;
+
+    // Brightness
+    r += brightness; g += brightness; b += brightness;
+
+    // Shadows / Highlights
+    const lum = 0.299*r + 0.587*g + 0.114*b;
+    if (lum < 0.5 && Sombras !== 0) {
+      const s = (0.5 - lum) * 2 * (Sombras / 100) * 0.4;
+      r += s; g += s; b += s;
+    }
+    if (lum > 0.5 && Luces !== 0) {
+      const h = (lum - 0.5) * 2 * (Luces / 100) * 0.3;
+      r += h; g += h; b += h;
+    }
+
+    // Contrast
+    r = (r - 0.5) * contrast + 0.5;
+    g = (g - 0.5) * contrast + 0.5;
+    b = (b - 0.5) * contrast + 0.5;
+
+    // Saturation
+    const gray = 0.299*r + 0.587*g + 0.114*b;
+    r = gray + (r - gray) * saturation;
+    g = gray + (g - gray) * saturation;
+    b = gray + (b - gray) * saturation;
+
+    // Temperature (warm/cool shift)
+    if (warmth > 0) { r += warmth * 0.15; b -= warmth * 0.1; }
+    else { b += Math.abs(warmth) * 0.12; r -= Math.abs(warmth) * 0.08; }
+
+    d[i]   = Math.max(0, Math.min(255, r * 255));
+    d[i+1] = Math.max(0, Math.min(255, g * 255));
+    d[i+2] = Math.max(0, Math.min(255, b * 255));
+  }
+
+  // Sharpness (unsharp mask approximation)
+  if (Nitidez > 0) {
+    const sharpData = applySharpness(id, wc.width, wc.height, Nitidez / 100);
+    ctx.putImageData(sharpData, 0, 0);
+  } else {
+    ctx.putImageData(id, 0, 0);
+  }
+
+  // Vignette
+  if (Vigneta > 0) {
+    const v = Vigneta / 100;
+    const grad = ctx.createRadialGradient(wc.width/2, wc.height/2, wc.height*0.3, wc.width/2, wc.height/2, wc.width*0.75);
+    grad.addColorStop(0, 'rgba(0,0,0,0)');
+    grad.addColorStop(1, `rgba(0,0,0,${v * 0.65})`);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, wc.width, wc.height);
+  }
+
+  // Watermark
+  if (document.getElementById('watermarkToggle').checked) {
+    ctx.save();
+    ctx.font = `bold ${Math.max(16, wc.width * 0.025)}px Outfit, sans-serif`;
+    ctx.fillStyle = 'rgba(255,255,255,0.55)';
+    ctx.shadowColor = 'rgba(0,0,0,0.5)';
+    ctx.shadowBlur = 6;
+    ctx.textAlign = 'right';
+    ctx.fillText('VRpropiedades.cl', wc.width - 20, wc.height - 18);
+    ctx.restore();
+  }
+
+  renderDisplay();
+}
+
+function applySharpness(id, w, h, amount) {
+  const src = id.data;
+  const out = new ImageData(w, h);
+  const dst = out.data;
+  const str = amount * 0.8;
+  for (let y = 1; y < h-1; y++) {
+    for (let x = 1; x < w-1; x++) {
+      const i = (y*w+x)*4;
+      for (let c = 0; c < 3; c++) {
+        const v = src[i+c];
+        const laplacian =
+          -src[((y-1)*w+x)*4+c] -
+          src[(y*w+(x-1))*4+c] - src[(y*w+(x+1))*4+c] -
+          src[((y+1)*w+x)*4+c] + 4*v;
+        dst[i+c] = Math.max(0, Math.min(255, v + str * laplacian));
+      }
+      dst[i+3] = src[i+3];
+    }
+  }
+  return out;
+}
+
+// ─── DISPLAY ─────────────────────────────────────────────
+function renderDisplay() {
+  const container = document.getElementById('canvasContainer');
+  const wc = document.getElementById('workCanvas');
+  const oc = document.getElementById('originalCanvas');
+
+  container.innerHTML = '';
+
+  if (currentMode === 'compare') {
+    const wrap = document.createElement('div');
+    wrap.className = 'compare-wrap';
+    wrap.style.cssText = `max-width:100%;max-height:calc(100vh - 200px)`;
+
+    const base = document.createElement('canvas');
+    base.width = wc.width; base.height = wc.height;
+    base.style.cssText = `max-width:100%;max-height:calc(100vh - 200px);display:block`;
+    base.getContext('2d').drawImage(wc, 0, 0);
+
+    const overlay = document.createElement('div');
+    overlay.className = 'compare-overlay';
+    overlay.style.width = (compareX * 100) + '%';
+
+    const overlayCanvas = document.createElement('canvas');
+    overlayCanvas.width = wc.width; overlayCanvas.height = wc.height;
+    overlayCanvas.style.cssText = `max-width:${100/compareX}%;max-height:calc(100vh - 200px)`;
+    overlayCanvas.getContext('2d').drawImage(oc, 0, 0);
+
+    const handle = document.createElement('div');
+    handle.className = 'compare-handle';
+    handle.style.left = (compareX * 100) + '%';
+    handle.innerHTML = '⇔';
+
+    overlay.appendChild(overlayCanvas);
+    wrap.appendChild(base);
+    wrap.appendChild(overlay);
+    wrap.appendChild(handle);
+    container.appendChild(wrap);
+
+    // Drag
+    let dragging = false;
+    handle.addEventListener('mousedown', () => dragging = true);
+    document.addEventListener('mouseup', () => dragging = false);
+    document.addEventListener('mousemove', e => {
+      if (!dragging) return;
+      const rect = wrap.getBoundingClientRect();
+      compareX = Math.max(0.05, Math.min(0.95, (e.clientX - rect.left) / rect.width));
+      renderDisplay();
+    });
+    handle.addEventListener('touchstart', () => dragging = true);
+    document.addEventListener('touchend', () => dragging = false);
+    document.addEventListener('touchmove', e => {
+      if (!dragging) return;
+      const rect = wrap.getBoundingClientRect();
+      compareX = Math.max(0.05, Math.min(0.95, (e.touches[0].clientX - rect.left) / rect.width));
+      renderDisplay();
+    });
+  } else {
+    const disp = document.createElement('canvas');
+    disp.width = wc.width; disp.height = wc.height;
+    disp.style.cssText = `max-width:100%;max-height:calc(100vh - 200px);display:block`;
+    disp.getContext('2d').drawImage(wc, 0, 0);
+    container.appendChild(disp);
+  }
+}
+
+// ─── CONTROLS ────────────────────────────────────────────
+function updateSlider(name, val) {
+  adjustments[name] = parseInt(val);
+  document.getElementById('v'+name).textContent = val > 0 ? '+'+val : val;
+  applyFilters();
+}
+
+function applyPreset(name, btn) {
+  document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const p = PRESETS[name];
+  adjustments = {...p};
+  Object.keys(p).forEach(k => {
+    const sl = document.getElementById('s'+k);
+    const vl = document.getElementById('v'+k);
+    if (sl) { sl.value = p[k]; vl.textContent = p[k] > 0 ? '+'+p[k] : p[k]; }
+  });
+  applyFilters();
+}
+
+function setSpace(el) {
+  document.querySelectorAll('.space-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  currentSpace = el.dataset.space;
+  document.getElementById('promptDisplay').textContent = PROMPTS[currentSpace] || '';
+}
+
+function setMode(mode) {
+  currentMode = mode;
+  ['Edit','Compare','Crop'].forEach(m => {
+    const btn = document.getElementById('btn'+m);
+    if (btn) btn.classList.toggle('active', m.toLowerCase() === mode);
+  });
+  if (mode === 'crop') { alert('Para recorte preciso, usa la imagen exportada en una herramienta como Lightroom o Canva.'); setMode('edit'); return; }
+  if (originalImage) renderDisplay();
+}
+
+function setExport(el, quality) {
+  document.querySelectorAll('.export-opt').forEach(o => o.classList.remove('active'));
+  el.classList.add('active');
+  exportQuality = quality;
+}
+
+// Init prompt
+document.getElementById('promptDisplay').textContent = PROMPTS['living'];
+
+// ─── AI ANALYSIS ─────────────────────────────────────────
+async function analyzeWithAI() {
+  if (!originalImage) return;
+  const btn = document.getElementById('aiBtn');
+  btn.disabled = true;
+  document.getElementById('aiSpinner').classList.add('visible');
+  document.getElementById('aiOutput').classList.remove('visible');
+
+  const wc = document.getElementById('workCanvas');
+  const base64 = wc.toDataURL('image/jpeg', 0.8).split(',')[1];
+
+  const space = currentSpace;
+  const spaceNames = {
+    living:'Living/Sala',cocina:'Cocina',dormitorio:'Dormitorio',bano:'Baño',
+    terraza:'Terraza/Balcón',exterior:'Fachada/Exterior',mar:'Vista al Mar',
+    lujo:'Propiedad de Lujo',nocturna:'Foto Nocturna',celular:'Foto de Celular'
+  };
+
+  const systemPrompt = `Eres fotógrafo inmobiliario profesional de VRpropiedades.cl, corredora de propiedades premium en Chile. Analiza fotos con criterio técnico y comercial. Responde en español, de forma concisa y útil. Termina siempre con dos líneas: "PUNTUACIÓN ACTUAL: X/10" y "POTENCIAL EDITADO: X/10" (solo esas líneas exactas al final).`;
+
+  const userMsg = `Analiza esta fotografía de tipo: ${spaceNames[space] || space}.
+
+Proporciona en formato compacto:
+**DIAGNÓSTICO** (2-3 líneas sobre luz, perspectiva, composición)
+**PROBLEMAS** (lista de 3 puntos principales)
+**AJUSTES RECOMENDADOS** (valores específicos: brillo, contraste, saturación, etc.)
+**PROMPT PARA IA** (una línea para Firefly/Midjourney)
+
+Al final escribe exactamente:
+PUNTUACIÓN ACTUAL: X/10
+POTENCIAL EDITADO: X/10`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        system: systemPrompt,
+        messages:[{
+          role:'user',
+          content:[
+            { type:'image', source:{ type:'base64', media_type:'image/jpeg', data:base64 }},
+            { type:'text', text: userMsg }
+          ]
+        }]
+      })
+    });
+    const data = await res.json();
+    const text = data.content?.map(i=>i.text||'').join('') || 'No se pudo obtener respuesta.';
+
+    // Extract scores
+    const scoreMatch = text.match(/PUNTUACIÓN ACTUAL:\s*(\d+)/i);
+    const potMatch = text.match(/POTENCIAL EDITADO:\s*(\d+)/i);
+    const score = scoreMatch ? parseInt(scoreMatch[1]) : null;
+    const pot = potMatch ? parseInt(potMatch[1]) : null;
+
+    if (score) {
+      document.getElementById('scoreBar').style.width = (score*10)+'%';
+      document.getElementById('scoreNum').textContent = score+'/10';
+    }
+    if (pot) {
+      document.getElementById('scorePotBar').style.width = (pot*10)+'%';
+      document.getElementById('scorePotNum').textContent = pot+'/10';
+    }
+
+    const cleaned = text
+      .replace(/PUNTUACIÓN ACTUAL:.*$/im,'')
+      .replace(/POTENCIAL EDITADO:.*$/im,'')
+      .replace(/\*\*(.+?)\*\*/g,'<strong style="color:var(--gold)">$1</strong>')
+      .replace(/^- (.+)$/gm,'<li style="margin-bottom:4px">$1</li>')
+      .replace(/(<li.*<\/li>\n?)+/g,'<ul style="padding-left:16px;margin:6px 0">$&</ul>')
+      .replace(/\n\n/g,'<br><br>').replace(/\n/g,'<br>');
+
+    document.getElementById('aiText').innerHTML = cleaned;
+    document.getElementById('aiOutput').classList.add('visible');
+  } catch(err) {
+    document.getElementById('aiText').innerHTML = `<span style="color:var(--red)">Error: ${err.message}</span>`;
+    document.getElementById('aiOutput').classList.add('visible');
+  }
+
+  document.getElementById('aiSpinner').classList.remove('visible');
+  btn.disabled = false;
+}
+
+// ─── EXPORT ───────────────────────────────────────────────
+function exportImage() {
+  if (!originalImage) return;
+  const wc = document.getElementById('workCanvas');
+  const sizes = { web:1920, hd:2560, portal:1280, redes:1080 };
+  const qualities = { web:0.85, hd:0.92, portal:0.80, redes:0.90 };
+  const maxW = sizes[exportQuality];
+  const q = qualities[exportQuality];
+
+  const scale = Math.min(1, maxW / wc.width);
+  const exportCanvas = document.createElement('canvas');
+  exportCanvas.width = Math.round(wc.width * scale);
+  exportCanvas.height = Math.round(wc.height * scale);
+  const ctx = exportCanvas.getContext('2d');
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(wc, 0, 0, exportCanvas.width, exportCanvas.height);
+
+  const link = document.createElement('a');
+  const space = currentSpace || 'foto';
+  link.download = `VRpropiedades_${space}_${exportQuality}_${Date.now()}.jpg`;
+  link.href = exportCanvas.toDataURL('image/jpeg', q);
+  link.click();
+}
+
+// ─── UTILITIES ────────────────────────────────────────────
+function copyPrompt() {
+  const text = PROMPTS[currentSpace] || '';
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = event.target;
+    btn.textContent = '✓ Copiado';
+    setTimeout(() => btn.textContent = 'Copiar Prompt', 2000);
+  });
+}
+
+function resetAll() {
+  adjustments = { Brillo:0,Contraste:0,Saturacion:0,Exposicion:0,Sombras:0,Luces:0,Nitidez:0,Temperatura:0,Vigneta:0 };
+  document.querySelectorAll('input[type=range]').forEach(s => {
+    s.value = 0;
+    const id = s.id.replace('s','v');
+    const el = document.getElementById(id);
+    if (el) el.textContent = '0';
+  });
+  document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector('.preset-btn').classList.add('active');
+  document.getElementById('watermarkToggle').checked = false;
+  if (originalImage) applyFilters();
+}
+
+// ─── CANVA INTEGRATION ───────────────────────────────────
+let canvaDesignType = 'real_estate_flyer';
+
+function setCanvaType(el, type) {
+  document.querySelectorAll('#canvaTypeGrid .export-opt').forEach(o => o.classList.remove('active'));
+  el.classList.add('active');
+  canvaDesignType = type;
+}
+
+async function sendToCanva() {
+  if (!originalImage) return;
+  const btn = document.getElementById('canvaBtn');
+  const status = document.getElementById('canvaStatus');
+  btn.disabled = true;
+  btn.textContent = '⏳ Preparando...';
+  status.className = 'canva-status loading';
+  status.textContent = 'Generando imagen optimizada para Canva...';
+
+  try {
+    // Build export canvas
+    const wc = document.getElementById('workCanvas');
+    const sizes = { web:1920, hd:2560, portal:1280, redes:1080 };
+    const maxW = sizes[exportQuality] || 1920;
+    const scale = Math.min(1, maxW / wc.width);
+    const ec = document.createElement('canvas');
+    ec.width = Math.round(wc.width * scale);
+    ec.height = Math.round(wc.height * scale);
+    const ctx = ec.getContext('2d');
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(wc, 0, 0, ec.width, ec.height);
+
+    const dataUrl = ec.toDataURL('image/jpeg', 0.92);
+
+    // Use Claude API to generate a Canva design with the image
+    status.textContent = 'Conectando con Canva via IA...';
+
+    const spaceName = currentSpace || 'propiedad';
+    const prompt = `El usuario de VRpropiedades.cl quiere crear un diseño en Canva de tipo "${canvaDesignType}" usando una foto de "${spaceName}" que ya fue editada profesionalmente. 
+    
+Crea un diseño en Canva para ellos usando la imagen en base64 proporcionada. 
+Título del diseño: "VRpropiedades - ${spaceName} - ${new Date().toLocaleDateString('es-CL')}".
+Usa el tipo: ${canvaDesignType}.`;
+
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        mcp_servers: [{ type: 'url', url: 'https://mcp.canva.com/mcp', name: 'canva' }],
+        messages: [{
+          role: 'user',
+          content: [
+            { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: dataUrl.split(',')[1] }},
+            { type: 'text', text: prompt }
+          ]
+        }]
+      })
+    });
+
+    const data = await res.json();
+    const text = data.content?.filter(i => i.type === 'text').map(i => i.text).join('') || '';
+
+    // Look for a Canva URL in the response
+    const urlMatch = text.match(/https:\/\/[^\s"')]+canva\.com[^\s"')]+/i);
+
+    if (urlMatch) {
+      status.className = 'canva-status success';
+      status.innerHTML = `✓ Diseño creado en Canva.<br><a href="${urlMatch[0]}" target="_blank" class="canva-link">🟣 Abrir diseño en Canva →</a>`;
+    } else if (text.length > 20) {
+      // Show what Canva responded
+      status.className = 'canva-status success';
+      status.innerHTML = `✓ Imagen lista para Canva.<br><small style="color:var(--muted)">${text.substring(0,200)}...</small>`;
+    } else {
+      throw new Error('No se recibió respuesta de Canva.');
+    }
+  } catch(err) {
+    status.className = 'canva-status error';
+    status.innerHTML = `✗ ${err.message}<br><small>Descarga la imagen y súbela manualmente a Canva.</small>`;
+  }
+
+  btn.disabled = false;
+  btn.textContent = '🎨 Abrir en Canva';
+}
+
+</script>
+</body>
+</html>
