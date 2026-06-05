@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VRpropiedades.cl — Suite Profesional</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --gold:#C9A96E;--gold2:#E8D5B0;--gold-dim:rgba(201,169,110,0.12);
+  --gold-border:rgba(201,169,110,0.22);--bg:#080808;--bg2:#101010;
+  --bg3:#161616;--bg4:#1E1E1E;--bg5:#262626;--text:#F0EDE8;
+  --muted:#6A6560;--muted2:#3A3530;--green:#4CAF7D;--red:#E05555;--r:10px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-weight:300;min-height:100vh;overflow:hidden}
+
+/* ── TOPBAR ── */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 24px;height:52px;
+  background:rgba(8,8,8,.98);border-bottom:1px solid var(--gold-border);
+  position:relative;z-index:100;
+}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-mark{
+  width:30px;height:30px;border-radius:6px;
+  background:linear-gradient(135deg,var(--gold),#7a5020);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Cormorant Garamond',serif;font-size:13px;font-weight:600;color:#fff;
+}
+.logo-name{font-family:'Cormorant Garamond',serif;font-size:16px;letter-spacing:.3px}
+.logo-name b{color:var(--gold);font-weight:400}
+
+/* MAIN NAV TABS */
+.main-nav{display:flex;gap:3px;background:var(--bg3);border:1px solid var(--gold-border);border-radius:8px;padding:3px}
+.nav-btn{
+  padding:5px 18px;border-radius:5px;font-family:'DM Sans',sans-serif;
+  font-size:11px;font-weight:500;letter-spacing:1px;text-transform:uppercase;
+  cursor:pointer;transition:all .2s;border:none;background:transparent;color:var(--muted);
+}
+.nav-btn:hover{color:var(--text)}
+.nav-btn.active{background:var(--gold-dim);color:var(--gold);border:1px solid var(--gold-border)}
+.topbar-right{display:flex;gap:8px}
+.tbtn{
+  padding:6px 14px;border-radius:6px;font-family:'DM Sans',sans-serif;
+  font-size:11px;font-weight:500;letter-spacing:.8px;text-transform:uppercase;
+  cursor:pointer;transition:all .2s;border:1px solid var(--gold-border);
+  background:var(--gold-dim);color:var(--gold);
+}
+.tbtn:hover{background:rgba(201,169,110,.2)}
+.tbtn.green{background:rgba(76,175,125,.15);border-color:rgba(76,175,125,.3);color:var(--green)}
+.tbtn:disabled{opacity:.4;cursor:not-allowed}
+
+/* ── PAGE SYSTEM ── */
+.page{display:none;height:calc(100vh - 52px)}
+.page.active{display:flex}
+
+/* ════════════════════════════════════════
+   PAGE 1 — EDITOR DE FOTOS
+════════════════════════════════════════ */
+#page-editor{flex-direction:row}
+.ed-left{
+  width:250px;flex-shrink:0;background:var(--bg2);border-right:1px solid var(--gold-border);
+  overflow-y:auto;padding:16px;scrollbar-width:thin;scrollbar-color:var(--bg5) transparent;
+}
+.ed-center{
+  flex:1;background:var(--bg);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;overflow:hidden;position:relative;
+}
+.ed-right{
+  width:260px;flex-shrink:0;background:var(--bg2);border-left:1px solid var(--gold-border);
+  overflow-y:auto;padding:16px;scrollbar-width:thin;scrollbar-color:var(--bg5) transparent;
+}
+
+/* ════════════════════════════════════════
+   PAGE 2 — STUDIO VIDEO
+════════════════════════════════════════ */
+#page-studio{flex-direction:row}
+.st-left{
+  width:240px;flex-shrink:0;background:var(--bg2);border-right:1px solid var(--gold-border);
+  overflow-y:auto;padding:16px;scrollbar-width:thin;scrollbar-color:var(--bg5) transparent;
+}
+.st-center{flex:1;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+.st-right{
+  width:250px;flex-shrink:0;background:var(--bg2);border-left:1px solid var(--gold-border);
+  overflow-y:auto;padding:16px;scrollbar-width:thin;scrollbar-color:var(--bg5) transparent;
+}
+
+/* ── SHARED COMPONENTS ── */
+.sec{font-size:9px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--gold-border)}
+.div{height:1px;background:var(--gold-border);margin:14px 0}
+
+/* Drop zones */
+.drop-box{
+  border:1.5px dashed var(--gold-border);border-radius:8px;
+  padding:20px 14px;text-align:center;cursor:pointer;
+  transition:all .25s;margin-bottom:12px;background:var(--bg3);
+}
+.drop-box:hover,.drop-box.drag{border-color:var(--gold);background:var(--gold-dim)}
+.drop-box input{display:none}
+.drop-box .di{font-size:20px;margin-bottom:4px}
+.drop-box p{font-size:11px;color:var(--muted);line-height:1.5}
+
+/* Space chips */
+.space-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:6px}
+.space-chip{
+  background:var(--bg3);border:1px solid var(--bg5);border-radius:7px;
+  padding:7px 8px;cursor:pointer;transition:all .2s;
+  display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);
+}
+.space-chip:hover{border-color:var(--gold-border);color:var(--text)}
+.space-chip.active{background:var(--gold-dim);border-color:var(--gold);color:var(--gold)}
+
+/* Grid buttons */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:10px}
+.gbtn{
+  background:var(--bg3);border:1px solid var(--bg5);border-radius:6px;
+  padding:8px 6px;cursor:pointer;transition:all .2s;text-align:center;
+  font-size:10px;font-weight:500;color:var(--muted);font-family:'DM Sans',sans-serif;
+}
+.gbtn:hover{border-color:var(--gold-border);color:var(--text)}
+.gbtn.active{background:var(--gold-dim);border-color:var(--gold);color:var(--gold)}
+
+/* Sliders */
+.sl{margin-bottom:12px}
+.sl label{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:5px}
+.sl label span{color:var(--gold);font-weight:500}
+input[type=range]{-webkit-appearance:none;width:100%;height:3px;background:var(--bg5);border-radius:2px;outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--gold);border:2px solid var(--bg2);cursor:pointer}
+
+/* Action buttons */
+.abtn{
+  width:100%;padding:11px;border-radius:var(--r);font-family:'DM Sans',sans-serif;
+  font-size:11px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;
+  cursor:pointer;transition:all .2s;border:1px solid var(--gold-border);
+  background:var(--gold-dim);color:var(--gold);margin-bottom:6px;
+}
+.abtn:hover{background:rgba(201,169,110,.2)}
+.abtn.green{background:rgba(76,175,125,.15);border-color:rgba(76,175,125,.3);color:var(--green)}
+.abtn.green:hover{background:rgba(76,175,125,.25)}
+.abtn:disabled{opacity:.4;cursor:not-allowed}
+
+/* ── EDITOR CANVAS ── */
+.ed-drop-zone{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:14px;padding:40px;text-align:center;cursor:pointer;
+  border:1.5px dashed var(--gold-border);border-radius:14px;
+  transition:all .3s;max-width:420px;width:90%;background:rgba(255,255,255,.01);
+}
+.ed-drop-zone:hover,.ed-drop-zone.drag{border-color:var(--gold);background:var(--gold-dim)}
+.ed-drop-zone input{display:none}
+.ed-drop-zone .di{width:56px;height:56px;background:var(--bg3);border:1px solid var(--gold-border);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px}
+.ed-drop-zone h3{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:400}
+.ed-drop-zone p{font-size:12px;color:var(--muted);line-height:1.5}
+
+.canvas-wrap{display:none;flex-direction:column;align-items:center;gap:12px;width:100%;height:100%;padding:20px}
+.canvas-wrap.visible{display:flex}
+.canvas-container{position:relative;flex:1;width:100%;display:flex;align-items:center;justify-content:center}
+canvas{max-width:100%;max-height:100%;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.7);display:block}
+
+.canvas-toolbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center}
+.ctbtn{
+  padding:6px 12px;border-radius:6px;font-family:'DM Sans',sans-serif;
+  font-size:10px;font-weight:500;letter-spacing:.8px;text-transform:uppercase;
+  cursor:pointer;transition:all .2s;border:1px solid var(--bg5);
+  background:var(--bg3);color:var(--muted);
+}
+.ctbtn:hover{border-color:var(--gold-border);color:var(--text)}
+.ctbtn.active{background:var(--gold-dim);border-color:var(--gold);color:var(--gold)}
+
+/* Compare */
+.compare-wrap{position:relative;display:inline-block;border-radius:8px;overflow:hidden}
+.compare-overlay{position:absolute;top:0;left:0;height:100%;overflow:hidden;pointer-events:none;border-right:2px solid var(--gold)}
+.compare-overlay canvas{position:absolute;top:0;left:0}
+.compare-handle{
+  position:absolute;top:50%;transform:translateY(-50%);
+  width:32px;height:32px;border-radius:50%;
+  background:var(--gold);border:3px solid #fff;
+  display:flex;align-items:center;justify-content:center;
+  cursor:ew-resize;box-shadow:0 4px 14px rgba(0,0,0,.5);
+  font-size:12px;color:#fff;font-weight:600;user-select:none;
+}
+
+/* Score bars */
+.score-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;background:var(--bg3);border:1px solid var(--bg5);border-radius:7px;padding:8px 12px}
+.score-label{font-size:10px;color:var(--muted);flex:1}
+.score-bar{flex:2;height:3px;background:var(--bg5);border-radius:2px;overflow:hidden}
+.score-fill{height:100%;background:linear-gradient(90deg,var(--gold),#5DBF8A);border-radius:2px;transition:width .6s}
+.score-num{font-size:11px;font-weight:600;color:var(--gold);min-width:28px;text-align:right}
+
+/* AI output */
+.ai-out{display:none;margin-bottom:12px}
+.ai-out.visible{display:block}
+.ai-out-inner{background:var(--bg3);border:1px solid var(--gold-border);border-radius:var(--r);padding:14px;font-size:11px;line-height:1.8;max-height:320px;overflow-y:auto;scrollbar-width:thin}
+
+/* Spinner */
+.spinner-wrap{display:none;text-align:center;padding:20px}
+.spinner-wrap.visible{display:block}
+.spin{width:28px;height:28px;border:2px solid var(--bg5);border-top-color:var(--gold);border-radius:50%;animation:spin .7s linear infinite;margin:0 auto 8px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Prompt box */
+.prompt-box{background:var(--bg3);border:1px solid var(--gold-border);border-radius:var(--r);padding:12px;font-size:11px;line-height:1.8;margin-bottom:8px;position:relative}
+.prompt-box::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:linear-gradient(to bottom,var(--gold),transparent);border-radius:2px}
+
+/* Export opts */
+.exp-opts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+.exp-opt{background:var(--bg3);border:1px solid var(--bg5);border-radius:6px;padding:9px;cursor:pointer;transition:all .2s;text-align:center}
+.exp-opt:hover{border-color:var(--gold-border)}
+.exp-opt.active{background:var(--gold-dim);border-color:var(--gold)}
+.exp-opt .el{font-size:10px;font-weight:600;color:var(--text);margin-bottom:2px}
+.exp-opt .ed{font-size:9px;color:var(--muted)}
+
+/* Toggle */
+.tog-row{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--bg3);border:1px solid var(--bg5);border-radius:7px;margin-bottom:8px}
+.tog-row span{font-size:11px;color:var(--muted)}
+.toggle{position:relative;width:34px;height:18px}
+.toggle input{opacity:0;width:0;height:0}
+.tog-track{position:absolute;inset:0;border-radius:9px;background:var(--bg5);cursor:pointer;transition:.2s}
+.toggle input:checked + .tog-track{background:var(--gold)}
+.tog-track::after{content:'';position:absolute;width:12px;height:12px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s}
+.toggle input:checked + .tog-track::after{transform:translateX(16px)}
+
+/* Canva section */
+.canva-btn{
+  width:100%;padding:11px;border-radius:var(--r);
+  background:linear-gradient(135deg,#7D2AE8,#5A1DB5);
+  border:none;color:#fff;font-family:'DM Sans',sans-serif;
+  font-size:11px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;
+  cursor:pointer;transition:all .3s;display:flex;align-items:center;justify-content:center;gap:6px;
+}
+.canva-btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(125,42,232,.3)}
+.canva-btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.canva-status{margin-top:8px;padding:8px 12px;border-radius:7px;font-size:11px;line-height:1.6;display:none}
+.canva-status.success{background:rgba(76,175,125,.12);border:1px solid rgba(76,175,125,.3);color:var(--green);display:block}
+.canva-status.error{background:rgba(224,85,85,.12);border:1px solid rgba(224,85,85,.3);color:var(--red);display:block}
+.canva-status.loading{background:var(--bg3);border:1px solid var(--bg5);color:var(--muted);display:block}
+
+/* ── STUDIO ── */
+.preview-screen{flex:1;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;background:#000}
+.preview-canvas-wrap{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+.preview-empty{text-align:center;color:var(--muted)}
+.preview-empty .pe-icon{font-size:44px;margin-bottom:10px;opacity:.3}
+
+/* Timeline */
+.timeline{height:100px;background:var(--bg2);border-top:1px solid var(--gold-border);display:flex;flex-direction:column;flex-shrink:0}
+.tl-header{display:flex;align-items:center;gap:8px;padding:5px 14px;border-bottom:1px solid var(--bg4)}
+.tl-title{font-size:9px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
+.tl-time{font-size:10px;color:var(--gold);font-weight:500;margin-left:auto}
+.tl-track{flex:1;display:flex;align-items:center;gap:4px;padding:6px 14px;overflow-x:auto;scrollbar-width:thin}
+.tl-clip{height:46px;min-width:70px;border-radius:5px;background:var(--bg4);border:1px solid var(--bg5);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;position:relative;overflow:hidden;flex-shrink:0;font-size:9px;color:var(--muted);gap:2px}
+.tl-clip:hover{border-color:var(--gold-border)}
+.tl-clip.active{border-color:var(--gold);background:var(--gold-dim)}
+.tl-clip .ct{width:100%;height:28px;object-fit:cover}
+.tl-clip .cl{font-size:8px;color:var(--muted);padding:0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%;text-align:center}
+.tl-clip .cd{font-size:8px;color:var(--gold)}
+.tl-sep{width:20px;height:46px;display:flex;align-items:center;justify-content:center;color:var(--muted2);font-size:9px;flex-shrink:0}
+
+/* Playback */
+.playback{display:flex;align-items:center;gap:7px;padding:0 14px;height:36px;border-top:1px solid var(--bg4);background:var(--bg2);flex-shrink:0}
+.pb-btn{width:28px;height:28px;border-radius:5px;background:var(--bg4);border:1px solid var(--bg5);color:var(--text);font-size:12px;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center}
+.pb-btn:hover{border-color:var(--gold-border);color:var(--gold)}
+.pb-btn.playing{background:var(--gold-dim);border-color:var(--gold);color:var(--gold)}
+.pb-prog{flex:1;height:3px;background:var(--bg5);border-radius:2px;cursor:pointer;position:relative}
+.pb-fill{height:100%;background:linear-gradient(90deg,var(--gold),#e8d58a);border-radius:2px;width:0%;transition:width .1s}
+.pb-time{font-size:10px;color:var(--muted);white-space:nowrap}
+
+/* Media items */
+.media-list{display:flex;flex-direction:column;gap:5px;margin-bottom:10px}
+.media-item{display:flex;align-items:center;gap:7px;background:var(--bg3);border:1px solid var(--bg5);border-radius:6px;padding:7px 9px;cursor:pointer;transition:all .2s}
+.media-item:hover{border-color:var(--gold-border)}
+.media-item.active{border-color:var(--gold);background:var(--gold-dim)}
+.mi-thumb{width:40px;height:28px;border-radius:3px;object-fit:cover;background:var(--bg5);flex-shrink:0;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.mi-thumb img{width:100%;height:100%;object-fit:cover}
+.mi-info{flex:1;min-width:0}
+.mi-name{font-size:10px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mi-dur{font-size:9px;color:var(--muted)}
+.mi-del{width:16px;height:16px;border-radius:3px;background:transparent;border:none;color:var(--muted);cursor:pointer;font-size:11px;display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0}
+.mi-del:hover{background:rgba(224,85,85,.15);color:var(--red)}
+
+/* Teleprompter */
+.tp-overlay{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,.85));padding:16px 36px 14px;display:none;pointer-events:none}
+.tp-overlay.visible{display:block}
+.tp-text{font-family:'Cormorant Garamond',serif;font-size:clamp(14px,2vw,24px);color:#fff;line-height:1.5;text-align:center;text-shadow:0 2px 8px rgba(0,0,0,.8)}
+.tp-hl{color:var(--gold)}
+
+/* Logo overlay badge */
+.logo-badge{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.6);backdrop-filter:blur(8px);border:1px solid var(--gold-border);border-radius:5px;padding:4px 9px;font-size:9px;color:var(--gold);display:none}
+.logo-badge.visible{display:block}
+
+/* Audio bars */
+.audio-bars{display:flex;align-items:flex-end;gap:2px;height:20px;margin-top:6px}
+.audio-bar{flex:1;background:var(--gold);border-radius:1px;animation:ap .8s ease-in-out infinite alternate;opacity:.6}
+@keyframes ap{from{height:15%}to{height:100%}}
+
+/* Pos grid */
+.pos-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:10px}
+.pos-btn{aspect-ratio:1;background:var(--bg4);border:1px solid var(--bg5);border-radius:4px;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;font-size:13px}
+.pos-btn:hover{border-color:var(--gold-border)}
+.pos-btn.active{background:var(--gold-dim);border-color:var(--gold)}
+
+/* Summary */
+.summary{font-size:11px;color:var(--muted);line-height:2}
+.summary span{color:var(--text)}
+
+/* Modal */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(10px);z-index:999;display:none;align-items:center;justify-content:center}
+.modal-bg.visible{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--gold-border);border-radius:12px;padding:28px;text-align:center;min-width:300px}
+.modal h3{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:400;margin-bottom:6px}
+.modal p{font-size:11px;color:var(--muted);margin-bottom:16px}
+.prog-bar{height:3px;background:var(--bg5);border-radius:2px;overflow:hidden;margin-bottom:12px}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--green));border-radius:2px;transition:width .3s}
+.modal-st{font-size:11px;color:var(--gold);margin-bottom:14px}
+.modal-close{padding:7px 18px;border-radius:6px;background:var(--gold-dim);border:1px solid var(--gold-border);color:var(--gold);font-family:'DM Sans',sans-serif;font-size:10px;font-weight:500;cursor:pointer;transition:all .2s}
+.modal-close:hover{background:rgba(201,169,110,.2)}
+
+/* Studio sub-tabs */
+.sub-tabs{display:flex;gap:2px;padding:10px 0 6px}
+.stab{padding:5px 12px;border-radius:5px;font-size:10px;font-weight:500;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all .2s;border:1px solid transparent;background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif}
+.stab:hover{color:var(--text);background:var(--bg4)}
+.stab.active{background:var(--gold-dim);border-color:var(--gold-border);color:var(--gold)}
+.stab-content{display:none}
+.stab-content.active{display:block}
+
+::-webkit-scrollbar{width:3px;height:3px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--bg5);border-radius:2px}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="logo">
+    <div class="logo-mark">VR</div>
+    <div class="logo-name">VR<b>propiedades</b>.cl</div>
+  </div>
+  <div class="main-nav">
+    <button class="nav-btn active" onclick="goPage('editor')">📷 Editor de Fotos</button>
+    <button class="nav-btn" onclick="goPage('studio')">🎬 Studio Video</button>
+  </div>
+  <div class="topbar-right">
+    <button class="tbtn" id="topReset" onclick="handleReset()">↺ Reiniciar</button>
+    <button class="tbtn green" id="topExport" onclick="handleExport()" disabled>⬇ Exportar</button>
+  </div>
+</header>
+
+<!-- ════════════════════════════════════════
+     PAGE 1 — EDITOR DE FOTOS
+════════════════════════════════════════ -->
+<div class="page active" id="page-editor">
+
+  <!-- LEFT -->
+  <aside class="ed-left">
+    <div class="sec">🏠 Tipo de Espacio</div>
+    <div class="space-grid" id="spaceGrid">
+      <div class="space-chip active" data-space="living" onclick="setSpace(this)"><span>🛋️</span>Living</div>
+      <div class="space-chip" data-space="cocina" onclick="setSpace(this)"><span>🍳</span>Cocina</div>
+      <div class="space-chip" data-space="dormitorio" onclick="setSpace(this)"><span>🛏️</span>Dormitorio</div>
+      <div class="space-chip" data-space="bano" onclick="setSpace(this)"><span>🚿</span>Baño</div>
+      <div class="space-chip" data-space="terraza" onclick="setSpace(this)"><span>🌿</span>Terraza</div>
+      <div class="space-chip" data-space="exterior" onclick="setSpace(this)"><span>🏠</span>Fachada</div>
+      <div class="space-chip" data-space="mar" onclick="setSpace(this)"><span>🌊</span>Vista Mar</div>
+      <div class="space-chip" data-space="lujo" onclick="setSpace(this)"><span>💎</span>Lujo</div>
+      <div class="space-chip" data-space="nocturna" onclick="setSpace(this)"><span>🌙</span>Nocturna</div>
+      <div class="space-chip" data-space="celular" onclick="setSpace(this)"><span>📱</span>Celular</div>
+    </div>
+    <div class="div"></div>
+    <div class="sec">✦ Filtros Preset</div>
+    <div class="grid2">
+      <button class="gbtn active" onclick="applyPreset('neutral',this)">Neutral</button>
+      <button class="gbtn" onclick="applyPreset('luminoso',this)">Luminoso</button>
+      <button class="gbtn" onclick="applyPreset('calido',this)">Cálido</button>
+      <button class="gbtn" onclick="applyPreset('fresco',this)">Fresco</button>
+      <button class="gbtn" onclick="applyPreset('dramatico',this)">Dramático</button>
+      <button class="gbtn" onclick="applyPreset('lujo',this)">Lujo</button>
+      <button class="gbtn" onclick="applyPreset('airbnb',this)">Airbnb</button>
+      <button class="gbtn" onclick="applyPreset('noche',this)">Noche</button>
+    </div>
+    <div class="div"></div>
+    <div class="sec">⚙ Ajustes</div>
+    <div class="sl"><label>☀ Brillo <span id="vB">0</span></label><input type="range" id="sB" min="-100" max="100" value="0" oninput="updSlider('B',this.value)"></div>
+    <div class="sl"><label>◑ Contraste <span id="vC">0</span></label><input type="range" id="sC" min="-100" max="100" value="0" oninput="updSlider('C',this.value)"></div>
+    <div class="sl"><label>◎ Saturación <span id="vS">0</span></label><input type="range" id="sS" min="-100" max="100" value="0" oninput="updSlider('S',this.value)"></div>
+    <div class="sl"><label>◐ Exposición <span id="vE">0</span></label><input type="range" id="sE" min="-100" max="100" value="0" oninput="updSlider('E',this.value)"></div>
+    <div class="sl"><label>▲ Sombras <span id="vSh">0</span></label><input type="range" id="sSh" min="-100" max="100" value="0" oninput="updSlider('Sh',this.value)"></div>
+    <div class="sl"><label>△ Luces <span id="vL">0</span></label><input type="range" id="sL" min="-100" max="100" value="0" oninput="updSlider('L',this.value)"></div>
+    <div class="sl"><label>⬡ Nitidez <span id="vN">0</span></label><input type="range" id="sN" min="0" max="100" value="0" oninput="updSlider('N',this.value)"></div>
+    <div class="sl"><label>⊕ Temperatura <span id="vT">0</span></label><input type="range" id="sT" min="-100" max="100" value="0" oninput="updSlider('T',this.value)"></div>
+    <div class="sl"><label>⊗ Viñeta <span id="vV">0</span></label><input type="range" id="sV" min="0" max="100" value="0" oninput="updSlider('V',this.value)"></div>
+  </aside>
+
+  <!-- CENTER -->
+  <main class="ed-center">
+    <div class="ed-drop-zone" id="edDropZone">
+      <div class="di">📷</div>
+      <h3>Arrastra tu fotografía</h3>
+      <p>O haz clic para seleccionar<br>JPG · PNG · WEBP · hasta 30MB</p>
+      <input type="file" id="edFileInput" accept="image/*" onchange="loadEdImage(event)">
+    </div>
+    <div class="canvas-wrap" id="edCanvasWrap">
+      <div class="canvas-container" id="edCanvasContainer"></div>
+      <div class="canvas-toolbar">
+        <button class="ctbtn active" id="ctEdit" onclick="setEdMode('edit')">✏ Editar</button>
+        <button class="ctbtn" id="ctCompare" onclick="setEdMode('compare')">◫ Comparar</button>
+        <span style="font-size:10px;color:var(--muted);padding:0 4px" id="edImgInfo"></span>
+      </div>
+    </div>
+  </main>
+
+  <!-- RIGHT -->
+  <aside class="ed-right">
+    <div class="sec">🤖 Análisis con IA</div>
+    <button class="abtn" id="edAiBtn" onclick="edAnalyze()" disabled>✦ Analizar con IA</button>
+    <div class="spinner-wrap" id="edSpinner"><div class="spin"></div><p style="font-size:10px;color:var(--muted)">Analizando...</p></div>
+    <div class="ai-out" id="edAiOut">
+      <div class="score-row"><span class="score-label">Calidad actual</span><div class="score-bar"><div class="score-fill" id="edScoreBar" style="width:0%"></div></div><span class="score-num" id="edScoreNum">—</span></div>
+      <div class="score-row"><span class="score-label">Potencial editado</span><div class="score-bar"><div class="score-fill" id="edPotBar" style="width:0%;background:linear-gradient(90deg,#5DBF8A,#3a9f6a)"></div></div><span class="score-num" id="edPotNum">—</span></div>
+      <div class="ai-out-inner" id="edAiText"></div>
+    </div>
+    <div class="div"></div>
+    <div class="sec">📋 Prompt Profesional</div>
+    <div style="display:inline-flex;align-items:center;gap:4px;background:var(--bg3);border:1px solid var(--bg5);border-radius:5px;padding:3px 8px;font-size:9px;color:var(--muted);margin-bottom:8px"><span style="width:5px;height:5px;border-radius:50%;background:var(--green)"></span>Firefly / Midjourney</div>
+    <div class="prompt-box" id="edPrompt">Selecciona un tipo de espacio.</div>
+    <button class="abtn" onclick="copyEdPrompt()">Copiar Prompt</button>
+    <div class="div"></div>
+    <div class="sec">⬇ Exportar Foto</div>
+    <div class="exp-opts">
+      <div class="exp-opt active" onclick="setEdExp(this,'web')"><div class="el">Web</div><div class="ed">1920px · 85%</div></div>
+      <div class="exp-opt" onclick="setEdExp(this,'hd')"><div class="el">HD</div><div class="ed">2560px · 92%</div></div>
+      <div class="exp-opt" onclick="setEdExp(this,'portal')"><div class="el">Portal</div><div class="ed">1280px · 80%</div></div>
+      <div class="exp-opt" onclick="setEdExp(this,'redes')"><div class="el">Redes</div><div class="ed">1080px · 90%</div></div>
+    </div>
+    <div class="tog-row"><span>Marca de agua VRpropiedades</span><label class="toggle"><input type="checkbox" id="edWatermark" onchange="edApplyFilters()"><div class="tog-track"></div></label></div>
+    <button class="abtn green" id="edExportBtn" onclick="edExport()" disabled>⬇ Descargar Foto</button>
+    <div class="div"></div>
+    <div class="sec">🟣 Enviar a Canva</div>
+    <div class="grid2" id="canvaTypeGrid" style="margin-bottom:10px">
+      <div class="exp-opt active" onclick="setCanvaType(this,'real_estate_flyer')"><div class="el">Flyer</div><div class="ed">Inmobiliario</div></div>
+      <div class="exp-opt" onclick="setCanvaType(this,'instagram_post')"><div class="el">Instagram</div><div class="ed">Post 1:1</div></div>
+      <div class="exp-opt" onclick="setCanvaType(this,'facebook_post')"><div class="el">Facebook</div><div class="ed">Post</div></div>
+      <div class="exp-opt" onclick="setCanvaType(this,'presentation')"><div class="el">Presentación</div><div class="ed">16:9</div></div>
+    </div>
+    <button class="canva-btn" id="canvaBtn" onclick="sendToCanva()" disabled>🎨 Abrir en Canva</button>
+    <div class="canva-status" id="canvaStatus"></div>
+  </aside>
+</div>
+
+<!-- ════════════════════════════════════════
+     PAGE 2 — STUDIO VIDEO
+════════════════════════════════════════ -->
+<div class="page" id="page-studio">
+
+  <!-- LEFT -->
+  <aside class="st-left">
+    <div class="sub-tabs">
+      <button class="stab active" onclick="stTab('clips')">📁 Clips</button>
+      <button class="stab" onclick="stTab('logo')">✦ Logo</button>
+      <button class="stab" onclick="stTab('audio')">🎵 Audio</button>
+      <button class="stab" onclick="stTab('tp')">📝 Texto</button>
+    </div>
+
+    <!-- CLIPS -->
+    <div class="stab-content active" id="stab-clips">
+      <div class="drop-box" id="stDrop" onclick="document.getElementById('stInput').click()">
+        <div class="di">🖼️</div><p>Arrastra fotos o haz clic</p>
+        <input type="file" id="stInput" accept="image/*" multiple onchange="stAddMedia(event)">
+      </div>
+      <div class="media-list" id="stMediaList"></div>
+      <div class="div"></div>
+      <div class="sec">⚡ Transiciones</div>
+      <div class="grid2">
+        <button class="gbtn active" onclick="setTrans('fade',this)">Fade</button>
+        <button class="gbtn" onclick="setTrans('zoom',this)">Zoom</button>
+        <button class="gbtn" onclick="setTrans('slide',this)">Slide</button>
+        <button class="gbtn" onclick="setTrans('none',this)">Sin efecto</button>
+      </div>
+      <div class="sec" style="margin-top:10px">⏱ Duración por foto</div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+        <span style="font-size:11px;color:var(--muted);flex:1">Segundos</span>
+        <input type="number" id="stDur" value="4" min="1" max="15" onchange="stUpdDur()" style="width:50px;background:var(--bg3);border:1px solid var(--bg5);border-radius:5px;padding:5px;font-size:11px;color:var(--text);font-family:'DM Sans',sans-serif;outline:none">
+        <span style="font-size:10px;color:var(--muted)">seg</span>
+      </div>
+    </div>
+
+    <!-- LOGO -->
+    <div class="stab-content" id="stab-logo">
+      <div class="drop-box" onclick="document.getElementById('stLogoInput').click()">
+        <img id="stLogoPreview" style="width:100%;height:40px;object-fit:contain;display:none;margin-bottom:6px">
+        <div id="stLogoText"><div class="di">🏷️</div><p>Logo PNG transparente</p></div>
+        <input type="file" id="stLogoInput" accept="image/*" onchange="stLoadLogo(event)">
+      </div>
+      <div class="sec">📍 Posición</div>
+      <div class="pos-grid" id="stPosGrid">
+        <button class="pos-btn" onclick="stSetLogoPos('top-left',this)">↖</button>
+        <button class="pos-btn" onclick="stSetLogoPos('top-center',this)">↑</button>
+        <button class="pos-btn active" onclick="stSetLogoPos('top-right',this)">↗</button>
+        <button class="pos-btn" onclick="stSetLogoPos('mid-left',this)">←</button>
+        <button class="pos-btn" onclick="stSetLogoPos('center',this)">•</button>
+        <button class="pos-btn" onclick="stSetLogoPos('mid-right',this)">→</button>
+        <button class="pos-btn" onclick="stSetLogoPos('bot-left',this)">↙</button>
+        <button class="pos-btn" onclick="stSetLogoPos('bot-center',this)">↓</button>
+        <button class="pos-btn" onclick="stSetLogoPos('bot-right',this)">↘</button>
+      </div>
+      <div class="sl"><label>Tamaño <span id="vLS">15%</span></label><input type="range" id="sLS" min="5" max="40" value="15" oninput="document.getElementById('vLS').textContent=this.value+'%';stRenderFrame()"></div>
+      <div class="sl"><label>Opacidad <span id="vLO">90%</span></label><input type="range" id="sLO" min="10" max="100" value="90" oninput="document.getElementById('vLO').textContent=this.value+'%';stRenderFrame()"></div>
+      <div class="div"></div>
+      <div class="sec">📝 Texto sobre video</div>
+      <input type="text" id="stOvText" placeholder="VRpropiedades.cl · +56 9 XXXX" oninput="stRenderFrame()" style="width:100%;background:var(--bg3);border:1px solid var(--bg5);border-radius:6px;padding:8px;font-size:10px;color:var(--text);font-family:'DM Sans',sans-serif;outline:none;margin-bottom:8px">
+      <div class="sl"><label>Tamaño texto <span id="vOTS">18px</span></label><input type="range" id="sOTS" min="10" max="40" value="18" oninput="document.getElementById('vOTS').textContent=this.value+'px';stRenderFrame()"></div>
+    </div>
+
+    <!-- AUDIO -->
+    <div class="stab-content" id="stab-audio">
+      <div class="drop-box" onclick="document.getElementById('stAudioInput').click()">
+        <div class="di">🎵</div><p>MP3 · WAV · OGG</p>
+        <input type="file" id="stAudioInput" accept="audio/*" onchange="stLoadAudio(event)">
+      </div>
+      <div id="stAudioInfo" style="display:none;background:var(--bg3);border:1px solid var(--bg5);border-radius:7px;padding:10px;margin-bottom:10px">
+        <div style="font-size:10px;font-weight:500" id="stAudioName">—</div>
+        <div class="audio-bars" id="stAudioBars"></div>
+      </div>
+      <div class="sl"><label>Volumen <span id="vVol">70%</span></label><input type="range" id="sVol" min="0" max="100" value="70" oninput="stSetVol(this.value)"></div>
+      <div class="sl"><label>Fade in <span id="vFI">2s</span></label><input type="range" id="sFI" min="0" max="10" value="2" oninput="document.getElementById('vFI').textContent=this.value+'s'"></div>
+      <div class="sl"><label>Fade out <span id="vFO">3s</span></label><input type="range" id="sFO" min="0" max="10" value="3" oninput="document.getElementById('vFO').textContent=this.value+'s'"></div>
+    </div>
+
+    <!-- TELEPROMPTER -->
+    <div class="stab-content" id="stab-tp">
+      <div class="sec">📝 Texto Teleprompter</div>
+      <textarea id="stTpText" placeholder="Escribe el texto para presentar la propiedad..." style="width:100%;background:var(--bg3);border:1px solid var(--bg5);border-radius:7px;padding:10px;font-size:11px;color:var(--text);font-family:'DM Sans',sans-serif;resize:none;outline:none;line-height:1.7;min-height:120px;scrollbar-width:thin"></textarea>
+      <div style="display:flex;gap:5px;margin-top:6px;margin-bottom:10px">
+        <button class="abtn" style="margin-bottom:0" id="stTpBtn" onclick="stToggleTp()">▶ Activar</button>
+        <button class="abtn" style="margin-bottom:0" onclick="stResetTp()">↺</button>
+      </div>
+      <div class="sl"><label>Velocidad <span id="vTPS">Normal</span></label><input type="range" id="sTPS" min="1" max="10" value="3" oninput="stUpdTpSpeed()"></div>
+      <div class="sl"><label>Tamaño <span id="vTPSz">22px</span></label><input type="range" id="sTPSz" min="14" max="42" value="22" oninput="document.getElementById('vTPSz').textContent=this.value+'px';document.getElementById('stTpDisplay').style.fontSize=this.value+'px'"></div>
+      <button class="abtn" onclick="stGenTp()">✦ Generar con IA</button>
+    </div>
+  </aside>
+
+  <!-- CENTER -->
+  <main class="st-center">
+    <div class="preview-screen">
+      <div class="preview-canvas-wrap">
+        <div class="preview-empty" id="stEmpty"><div class="pe-icon">🎬</div><p>Agrega fotos para comenzar</p></div>
+        <canvas id="stCanvas" style="display:none"></canvas>
+        <div class="tp-overlay" id="stTpOverlay"><div class="tp-text" id="stTpDisplay"></div></div>
+        <div class="logo-badge" id="stLogoBadge">✦ Logo activo</div>
+      </div>
+    </div>
+    <div class="playback">
+      <button class="pb-btn" onclick="stSkipPrev()">⏮</button>
+      <button class="pb-btn" id="stPlayBtn" onclick="stTogglePlay()">▶</button>
+      <button class="pb-btn" onclick="stSkipNext()">⏭</button>
+      <div class="pb-prog" id="stPbProg" onclick="stSeek(event)"><div class="pb-fill" id="stPbFill"></div></div>
+      <span class="pb-time" id="stPbTime">0:00 / 0:00</span>
+    </div>
+    <div class="timeline">
+      <div class="tl-header"><span class="tl-title">⏱ Línea de tiempo</span><span class="tl-time" id="stTlTotal">0:00</span></div>
+      <div class="tl-track" id="stTlTrack"></div>
+    </div>
+  </main>
+
+  <!-- RIGHT -->
+  <aside class="st-right">
+    <div class="sec">🎬 Exportar Video</div>
+    <div class="grid2" id="stFmtGrid" style="margin-bottom:10px">
+      <div class="exp-opt active" onclick="stSetFmt(this,'1080p')"><div class="el">1080p HD</div><div class="ed">YouTube</div></div>
+      <div class="exp-opt" onclick="stSetFmt(this,'720p')"><div class="el">720p</div><div class="ed">Web</div></div>
+      <div class="exp-opt" onclick="stSetFmt(this,'square')"><div class="el">1:1</div><div class="ed">Redes</div></div>
+      <div class="exp-opt" onclick="stSetFmt(this,'vertical')"><div class="el">9:16</div><div class="ed">Stories</div></div>
+    </div>
+    <button class="abtn green" id="stExportVideoBtn" onclick="stExportVideo()" disabled>⬇ Exportar Video</button>
+    <div class="div"></div>
+    <div class="sec">📸 Fotos con Logo</div>
+    <p style="font-size:10px;color:var(--muted);line-height:1.6;margin-bottom:8px">Descarga todas las fotos con logo y texto aplicados.</p>
+    <button class="abtn" id="stExportPhotosBtn" onclick="stExportPhotos()" disabled>⬇ Descargar Fotos</button>
+    <div class="div"></div>
+    <div class="sec">📊 Resumen</div>
+    <div class="summary">
+      <div>Fotos: <span id="stSumPh">0</span></div>
+      <div>Duración: <span id="stSumDur">0:00</span></div>
+      <div>Logo: <span id="stSumLogo">No</span></div>
+      <div>Audio: <span id="stSumAudio">No</span></div>
+      <div>Teleprompter: <span id="stSumTp">No</span></div>
+    </div>
+    <div class="div"></div>
+    <button class="abtn" onclick="stSaveProject()">💾 Guardar Proyecto</button>
+    <button class="abtn" style="border-color:var(--muted2);color:var(--muted);background:transparent" onclick="stClear()">🗑 Limpiar Todo</button>
+  </aside>
+</div>
+
+<!-- MODAL -->
+<div class="modal-bg" id="exportModal">
+  <div class="modal">
+    <h3 id="modalTitle">Exportando</h3>
+    <p id="modalDesc">Procesando...</p>
+    <div class="prog-bar"><div class="prog-fill" id="modalProg" style="width:0%"></div></div>
+    <div class="modal-st" id="modalSt">Iniciando...</div>
+    <button class="modal-close" id="modalClose" onclick="closeModal()" style="display:none">Cerrar</button>
+  </div>
+</div>
+
+<canvas id="origCanvas" style="display:none"></canvas>
+<canvas id="workCanvas" style="display:none"></canvas>
+
+<script>
+// ══════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════
+let currentPage = 'editor';
+function goPage(name) {
+  currentPage = name;
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.querySelectorAll('.nav-btn')[name==='editor'?0:1].classList.add('active');
+  const expBtn = document.getElementById('topExport');
+  if (name==='editor') { expBtn.disabled = !edOriginalImage; expBtn.onclick = edExport; document.getElementById('topReset').onclick = edReset; }
+  else { expBtn.disabled = stMediaItems.length===0; expBtn.onclick = stExportVideo; document.getElementById('topReset').onclick = stClear; }
+}
+function handleReset(){ if(currentPage==='editor') edReset(); else stClear(); }
+function handleExport(){ if(currentPage==='editor') edExport(); else stExportVideo(); }
+
+// ══════════════════════════════════
+// ── EDITOR DE FOTOS ──
+// ══════════════════════════════════
+let edOriginalImage=null, edMode='edit', edExpQuality='web', edSpace='living', edCompareX=0.5;
+let edAdj={B:0,C:0,S:0,E:0,Sh:0,L:0,N:0,T:0,V:0};
+let canvaDesignType='real_estate_flyer';
+
+const PRESETS={
+  neutral:{B:0,C:0,S:0,E:0,Sh:0,L:0,N:0,T:0,V:0},
+  luminoso:{B:20,C:10,S:10,E:15,Sh:25,L:-5,N:20,T:5,V:10},
+  calido:{B:10,C:8,S:15,E:8,Sh:15,L:0,N:15,T:30,V:20},
+  fresco:{B:5,C:15,S:5,E:5,Sh:10,L:-8,N:25,T:-20,V:5},
+  dramatico:{B:-5,C:35,S:20,E:-5,Sh:-20,L:-15,N:30,T:-5,V:40},
+  lujo:{B:5,C:20,S:8,E:5,Sh:20,L:-10,N:20,T:10,V:30},
+  airbnb:{B:15,C:5,S:20,E:12,Sh:30,L:-5,N:15,T:15,V:8},
+  noche:{B:25,C:15,S:-5,E:20,Sh:40,L:-20,N:10,T:20,V:50}
+};
+const PROMPTS={
+  living:'Editar living inmobiliario premium para VRpropiedades.cl. Amplitud, luminosidad y textura de muebles. Estilo revista, moderno y acogedor. Colores naturales sin HDR.',
+  cocina:'Editar cocina premium VRpropiedades.cl. Resaltar limpieza, diseño y acabados. Iluminación sobre muebles y electrodomésticos. Moderno y sofisticado.',
+  dormitorio:'Editar dormitorio catálogo premium VRpropiedades.cl. Luz natural, descanso y orden. Realzar textiles y madera. Atmósfera cálida.',
+  bano:'Editar baño inmobiliario premium VRpropiedades.cl. Limpieza, amplitud y reflejos. Cerámicas y detalles arquitectónicos. Moderno.',
+  terraza:'Editar terraza premium VRpropiedades.cl. Iluminación exterior, cielo y profundidad. Exclusividad y bienestar.',
+  exterior:'Editar fachada VRpropiedades.cl. Arquitectura, jardín e iluminación. Verticales correctas, elegante y ordenado.',
+  mar:'Editar vista al mar VRpropiedades.cl. Realzar mar y cielo sin exagerar colores. Luminoso y aspiracional.',
+  lujo:'Editar propiedad lujo estilo revista internacional VRpropiedades.cl. Iluminación premium, materiales nobles y exclusividad.',
+  nocturna:'Editar foto nocturna VRpropiedades.cl. Luces cálidas, nitidez y equilibrio de color. Elegante.',
+  celular:'Transformar foto celular en imagen profesional VRpropiedades.cl. Corregir ruido, perspectiva y nitidez.'
+};
+
+// Init prompt
+document.getElementById('edPrompt').textContent=PROMPTS['living'];
+
+// Drop zone
+const edDrop=document.getElementById('edDropZone');
+edDrop.addEventListener('click',()=>document.getElementById('edFileInput').click());
+edDrop.addEventListener('dragover',e=>{e.preventDefault();edDrop.classList.add('drag')});
+edDrop.addEventListener('dragleave',()=>edDrop.classList.remove('drag'));
+edDrop.addEventListener('drop',e=>{e.preventDefault();edDrop.classList.remove('drag');const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/'))edLoadFile(f)});
+
+function loadEdImage(e){edLoadFile(e.target.files[0])}
+function edLoadFile(file){
+  const r=new FileReader();
+  r.onload=ev=>{
+    const img=new Image();
+    img.onload=()=>{
+      edOriginalImage=img;
+      const oc=document.getElementById('origCanvas');
+      oc.width=img.width;oc.height=img.height;
+      oc.getContext('2d').drawImage(img,0,0);
+      edDrop.style.display='none';
+      document.getElementById('edCanvasWrap').classList.add('visible');
+      document.getElementById('edImgInfo').textContent=`${img.width}×${img.height}px`;
+      document.getElementById('edAiBtn').disabled=false;
+      document.getElementById('edExportBtn').disabled=false;
+      document.getElementById('canvaBtn').disabled=false;
+      document.getElementById('topExport').disabled=false;
+      edApplyFilters();
+    };
+    img.src=ev.target.result;
+  };
+  r.readAsDataURL(file);
+}
+
+function edApplyFilters(){
+  if(!edOriginalImage)return;
+  const oc=document.getElementById('origCanvas');
+  const wc=document.getElementById('workCanvas');
+  wc.width=oc.width;wc.height=oc.height;
+  const ctx=wc.getContext('2d');ctx.drawImage(oc,0,0);
+  const id=ctx.getImageData(0,0,wc.width,wc.height);
+  const d=id.data;
+  const br=edAdj.B/100,cr=(edAdj.C+100)/100,sa=(edAdj.S+100)/100;
+  const ex=Math.pow(2,edAdj.E/50),wm=edAdj.T/100;
+  for(let i=0;i<d.length;i+=4){
+    let r=d[i]/255,g=d[i+1]/255,b=d[i+2]/255;
+    r*=ex;g*=ex;b*=ex;r+=br;g+=br;b+=br;
+    const lum=0.299*r+0.587*g+0.114*b;
+    if(lum<0.5&&edAdj.Sh!==0){const s=(0.5-lum)*2*(edAdj.Sh/100)*0.4;r+=s;g+=s;b+=s}
+    if(lum>0.5&&edAdj.L!==0){const h=(lum-0.5)*2*(edAdj.L/100)*0.3;r+=h;g+=h;b+=h}
+    r=(r-0.5)*cr+0.5;g=(g-0.5)*cr+0.5;b=(b-0.5)*cr+0.5;
+    const gr=0.299*r+0.587*g+0.114*b;r=gr+(r-gr)*sa;g=gr+(g-gr)*sa;b=gr+(b-gr)*sa;
+    if(wm>0){r+=wm*0.15;b-=wm*0.1}else{b+=Math.abs(wm)*0.12;r-=Math.abs(wm)*0.08}
+    d[i]=Math.max(0,Math.min(255,r*255));d[i+1]=Math.max(0,Math.min(255,g*255));d[i+2]=Math.max(0,Math.min(255,b*255));
+  }
+  if(edAdj.N>0){const sd=edSharp(id,wc.width,wc.height,edAdj.N/100);ctx.putImageData(sd,0,0)}else ctx.putImageData(id,0,0);
+  if(edAdj.V>0){const v=edAdj.V/100;const g2=ctx.createRadialGradient(wc.width/2,wc.height/2,wc.height*0.3,wc.width/2,wc.height/2,wc.width*0.75);g2.addColorStop(0,'rgba(0,0,0,0)');g2.addColorStop(1,`rgba(0,0,0,${v*0.65})`);ctx.fillStyle=g2;ctx.fillRect(0,0,wc.width,wc.height)}
+  if(document.getElementById('edWatermark').checked){ctx.save();ctx.font=`bold ${Math.max(14,wc.width*0.022)}px DM Sans,sans-serif`;ctx.fillStyle='rgba(255,255,255,0.5)';ctx.shadowColor='rgba(0,0,0,0.5)';ctx.shadowBlur=5;ctx.textAlign='right';ctx.fillText('VRpropiedades.cl',wc.width-16,wc.height-14);ctx.restore()}
+  edRenderDisplay();
+}
+
+function edSharp(id,w,h,amt){
+  const src=id.data,out=new ImageData(w,h),dst=out.data,str=amt*0.8;
+  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=(y*w+x)*4;for(let c=0;c<3;c++){const v=src[i+c];const lap=-src[((y-1)*w+x)*4+c]-src[(y*w+(x-1))*4+c]-src[(y*w+(x+1))*4+c]-src[((y+1)*w+x)*4+c]+4*v;dst[i+c]=Math.max(0,Math.min(255,v+str*lap))}dst[i+3]=src[i+3]}
+  return out;
+}
+
+function edRenderDisplay(){
+  const cont=document.getElementById('edCanvasContainer');
+  const wc=document.getElementById('workCanvas');
+  const oc=document.getElementById('origCanvas');
+  cont.innerHTML='';
+  if(edMode==='compare'){
+    const wrap=document.createElement('div');wrap.className='compare-wrap';
+    const base=document.createElement('canvas');base.width=wc.width;base.height=wc.height;
+    base.style.cssText='max-width:100%;max-height:calc(100vh - 220px);display:block';
+    base.getContext('2d').drawImage(wc,0,0);
+    const ov=document.createElement('div');ov.className='compare-overlay';ov.style.width=(edCompareX*100)+'%';
+    const ovc=document.createElement('canvas');ovc.width=wc.width;ovc.height=wc.height;
+    ovc.style.cssText=`max-width:${100/edCompareX}%;max-height:calc(100vh - 220px)`;
+    ovc.getContext('2d').drawImage(oc,0,0);
+    const h=document.createElement('div');h.className='compare-handle';h.style.left=(edCompareX*100)+'%';h.innerHTML='⇔';
+    ov.appendChild(ovc);wrap.appendChild(base);wrap.appendChild(ov);wrap.appendChild(h);cont.appendChild(wrap);
+    let dragging=false;
+    h.addEventListener('mousedown',()=>dragging=true);
+    document.addEventListener('mouseup',()=>dragging=false);
+    document.addEventListener('mousemove',e=>{if(!dragging)return;const r=wrap.getBoundingClientRect();edCompareX=Math.max(0.05,Math.min(0.95,(e.clientX-r.left)/r.width));edRenderDisplay()});
+  }else{
+    const c=document.createElement('canvas');c.width=wc.width;c.height=wc.height;
+    c.style.cssText='max-width:100%;max-height:calc(100vh - 220px);display:block';
+    c.getContext('2d').drawImage(wc,0,0);cont.appendChild(c);
+  }
+}
+
+function updSlider(key,val){edAdj[key]=parseInt(val);document.getElementById('v'+key).textContent=val>0?'+'+val:val;edApplyFilters()}
+function setSpace(el){document.querySelectorAll('.space-chip').forEach(c=>c.classList.remove('active'));el.classList.add('active');edSpace=el.dataset.space;document.getElementById('edPrompt').textContent=PROMPTS[edSpace]||''}
+function applyPreset(name,btn){
+  document.querySelectorAll('.gbtn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');
+  const p=PRESETS[name];edAdj={...p};
+  Object.keys(p).forEach(k=>{const sl=document.getElementById('s'+k);const vl=document.getElementById('v'+k);if(sl){sl.value=p[k];vl.textContent=p[k]>0?'+'+p[k]:p[k]}});
+  edApplyFilters();
+}
+function setEdMode(m){edMode=m;document.getElementById('ctEdit').classList.toggle('active',m==='edit');document.getElementById('ctCompare').classList.toggle('active',m==='compare');if(edOriginalImage)edRenderDisplay()}
+function setEdExp(el,q){document.querySelectorAll('.exp-opt').forEach(o=>o.classList.remove('active'));el.classList.add('active');edExpQuality=q}
+function setCanvaType(el,t){document.querySelectorAll('#canvaTypeGrid .exp-opt').forEach(o=>o.classList.remove('active'));el.classList.add('active');canvaDesignType=t}
+
+async function edAnalyze(){
+  if(!edOriginalImage)return;
+  document.getElementById('edAiBtn').disabled=true;
+  document.getElementById('edSpinner').classList.add('visible');
+  document.getElementById('edAiOut').classList.remove('visible');
+  const wc=document.getElementById('workCanvas');
+  const b64=wc.toDataURL('image/jpeg',0.8).split(',')[1];
+  const spNames={living:'Living',cocina:'Cocina',dormitorio:'Dormitorio',bano:'Baño',terraza:'Terraza',exterior:'Fachada',mar:'Vista al Mar',lujo:'Lujo',nocturna:'Nocturna',celular:'Celular'};
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:'Eres fotógrafo inmobiliario profesional de VRpropiedades.cl en Chile. Analiza fotos con criterio técnico. Responde en español. Termina con exactamente: "PUNTUACIÓN ACTUAL: X/10" y "POTENCIAL EDITADO: X/10".',messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:b64}},{type:'text',text:`Analiza esta foto de tipo ${spNames[edSpace]||edSpace}. Diagnóstico (luz, perspectiva, composición), problemas (3 puntos), ajustes recomendados, prompt para Firefly.\n\nPUNTUACIÓN ACTUAL: X/10\nPOTENCIAL EDITADO: X/10`}]}]})});
+    const data=await res.json();
+    const text=data.content?.map(i=>i.text||'').join('')||'';
+    const sm=text.match(/PUNTUACIÓN ACTUAL:\s*(\d+)/i);const pm=text.match(/POTENCIAL EDITADO:\s*(\d+)/i);
+    if(sm){document.getElementById('edScoreBar').style.width=(parseInt(sm[1])*10)+'%';document.getElementById('edScoreNum').textContent=sm[1]+'/10'}
+    if(pm){document.getElementById('edPotBar').style.width=(parseInt(pm[1])*10)+'%';document.getElementById('edPotNum').textContent=pm[1]+'/10'}
+    const cleaned=text.replace(/PUNTUACIÓN ACTUAL:.*$/im,'').replace(/POTENCIAL EDITADO:.*$/im,'').replace(/\*\*(.+?)\*\*/g,'<strong style="color:var(--gold)">$1</strong>').replace(/^- (.+)$/gm,'<li style="margin-bottom:3px">$1</li>').replace(/(<li.*<\/li>\n?)+/g,'<ul style="padding-left:14px;margin:5px 0">$&</ul>').replace(/\n\n/g,'<br><br>').replace(/\n/g,'<br>');
+    document.getElementById('edAiText').innerHTML=cleaned;
+    document.getElementById('edAiOut').classList.add('visible');
+  }catch(e){document.getElementById('edAiText').innerHTML=`<span style="color:var(--red)">Error: ${e.message}</span>`;document.getElementById('edAiOut').classList.add('visible')}
+  document.getElementById('edSpinner').classList.remove('visible');
+  document.getElementById('edAiBtn').disabled=false;
+}
+
+function edExport(){
+  if(!edOriginalImage)return;
+  const wc=document.getElementById('workCanvas');
+  const sizes={web:1920,hd:2560,portal:1280,redes:1080};
+  const quals={web:.85,hd:.92,portal:.8,redes:.9};
+  const maxW=sizes[edExpQuality];const q=quals[edExpQuality];
+  const sc=Math.min(1,maxW/wc.width);
+  const ec=document.createElement('canvas');ec.width=Math.round(wc.width*sc);ec.height=Math.round(wc.height*sc);
+  const ctx=ec.getContext('2d');ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(wc,0,0,ec.width,ec.height);
+  const link=document.createElement('a');link.download=`VRpropiedades_${edSpace}_${edExpQuality}_${Date.now()}.jpg`;link.href=ec.toDataURL('image/jpeg',q);link.click();
+}
+
+function copyEdPrompt(){const t=PROMPTS[edSpace]||'';navigator.clipboard.writeText(t).then(()=>{event.target.textContent='✓ Copiado';setTimeout(()=>event.target.textContent='Copiar Prompt',2000)})}
+
+function edReset(){
+  edAdj={B:0,C:0,S:0,E:0,Sh:0,L:0,N:0,T:0,V:0};
+  'B,C,S,E,Sh,L,N,T,V'.split(',').forEach(k=>{const s=document.getElementById('s'+k);const v=document.getElementById('v'+k);if(s){s.value=0;v.textContent='0'}});
+  document.querySelectorAll('.gbtn').forEach(b=>b.classList.remove('active'));
+  document.querySelector('.gbtn').classList.add('active');
+  document.getElementById('edWatermark').checked=false;
+  if(edOriginalImage)edApplyFilters();
+}
+
+async function sendToCanva(){
+  if(!edOriginalImage)return;
+  const btn=document.getElementById('canvaBtn');
+  const status=document.getElementById('canvaStatus');
+  btn.disabled=true;btn.textContent='⏳ Preparando...';
+  status.className='canva-status loading';status.textContent='Conectando con Canva...';
+  try{
+    const wc=document.getElementById('workCanvas');
+    const ec=document.createElement('canvas');ec.width=Math.min(1920,wc.width);ec.height=Math.round(ec.width*wc.height/wc.width);
+    ec.getContext('2d').drawImage(wc,0,0,ec.width,ec.height);
+    const dataUrl=ec.toDataURL('image/jpeg',.92);
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,mcp_servers:[{type:'url',url:'https://mcp.canva.com/mcp',name:'canva'}],messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:dataUrl.split(',')[1]}},{type:'text',text:`Crea un diseño en Canva tipo "${canvaDesignType}" para VRpropiedades.cl con esta imagen. Título: "VRpropiedades - ${edSpace} - ${new Date().toLocaleDateString('es-CL')}"`}]}]})});
+    const data=await res.json();
+    const text=data.content?.filter(i=>i.type==='text').map(i=>i.text).join('')||'';
+    const urlMatch=text.match(/https:\/\/[^\s"')]+canva\.com[^\s"')]+/i);
+    if(urlMatch){status.className='canva-status success';status.innerHTML=`✓ Diseño creado.<br><a href="${urlMatch[0]}" target="_blank" style="color:#7D2AE8;font-weight:500">🟣 Abrir en Canva →</a>`}
+    else{status.className='canva-status success';status.textContent='✓ Procesado. Revisa tu Canva.'}
+  }catch(e){status.className='canva-status error';status.textContent='✗ Error: '+e.message}
+  btn.disabled=false;btn.textContent='🎨 Abrir en Canva';
+}
+
+// ══════════════════════════════════
+// ── STUDIO ──
+// ══════════════════════════════════
+let stMediaItems=[],stLogoImg=null,stLogoPos='top-right',stAudioEl=null;
+let stCurrentFrame=0,stIsPlaying=false,stPlayInt=null,stTransition='fade',stFmt='1080p';
+let stTpActive=false,stTpInt=null;
+const ST_FMTS={1080:{w:1920,h:1080},'1080p':{w:1920,h:1080},'720p':{w:1280,h:720},square:{w:1080,h:1080},vertical:{w:1080,h:1920}};
+
+function stTab(name){
+  document.querySelectorAll('.stab').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.stab-content').forEach(c=>c.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('stab-'+name).classList.add('active');
+}
+
+// Media
+const stDropEl=document.getElementById('stDrop');
+stDropEl.addEventListener('dragover',e=>{e.preventDefault();stDropEl.classList.add('drag')});
+stDropEl.addEventListener('dragleave',()=>stDropEl.classList.remove('drag'));
+stDropEl.addEventListener('drop',e=>{e.preventDefault();stDropEl.classList.remove('drag');[...e.dataTransfer.files].filter(f=>f.type.startsWith('image/')).forEach(f=>stLoadFile(f))});
+
+function stAddMedia(e){[...e.target.files].forEach(f=>stLoadFile(f));e.target.value=''}
+function stLoadFile(file){
+  const r=new FileReader();
+  r.onload=ev=>{
+    const img=new Image();
+    img.onload=()=>{
+      stMediaItems.push({id:Date.now()+Math.random(),name:file.name,img,src:ev.target.result,duration:parseInt(document.getElementById('stDur').value)||4});
+      stRenderList();stRenderTimeline();stUpdSummary();
+      if(stMediaItems.length===1){stCurrentFrame=0;stShowFrame(0)}
+      document.getElementById('stExportVideoBtn').disabled=false;
+      document.getElementById('stExportPhotosBtn').disabled=false;
+      document.getElementById('topExport').disabled=currentPage!=='studio';
+    };
+    img.src=ev.target.result;
+  };
+  r.readAsDataURL(file);
+}
+
+function stRenderList(){
+  const list=document.getElementById('stMediaList');list.innerHTML='';
+  stMediaItems.forEach((item,idx)=>{
+    const div=document.createElement('div');
+    div.className='media-item'+(idx===stCurrentFrame?' active':'');
+    div.innerHTML=`<div class="mi-thumb"><img src="${item.src}"></div><div class="mi-info"><div class="mi-name">${item.name}</div><div class="mi-dur">${item.duration}s</div></div><button class="mi-del" onclick="stRemove(${idx})">✕</button>`;
+    div.onclick=e=>{if(!e.target.classList.contains('mi-del')){stCurrentFrame=idx;stShowFrame(idx);stRenderList();stRenderTimeline()}};
+    list.appendChild(div);
+  });
+}
+
+function stRemove(idx){stMediaItems.splice(idx,1);if(stCurrentFrame>=stMediaItems.length)stCurrentFrame=Math.max(0,stMediaItems.length-1);stRenderList();stRenderTimeline();stUpdSummary();if(stMediaItems.length===0){document.getElementById('stCanvas').style.display='none';document.getElementById('stEmpty').style.display='';document.getElementById('stExportVideoBtn').disabled=true;document.getElementById('stExportPhotosBtn').disabled=true}else stShowFrame(stCurrentFrame)}
+function stUpdDur(){const d=parseInt(document.getElementById('stDur').value)||4;stMediaItems.forEach(i=>i.duration=d);stRenderTimeline();stUpdSummary()}
+
+function stShowFrame(idx){
+  if(!stMediaItems[idx])return;
+  document.getElementById('stEmpty').style.display='none';
+  document.getElementById('stCanvas').style.display='block';
+  stRenderFrame(idx);
+}
+
+function stRenderFrame(idx){
+  idx=idx!==undefined?idx:stCurrentFrame;
+  if(!stMediaItems[idx])return;
+  const canvas=document.getElementById('stCanvas');
+  const ctx=canvas.getContext('2d');
+  const fmt=ST_FMTS[stFmt]||{w:1920,h:1080};
+  const dispW=Math.min(fmt.w,800),dispH=Math.round(dispW*fmt.h/fmt.w);
+  canvas.width=dispW;canvas.height=dispH;
+  const img=stMediaItems[idx].img;
+  const sc=Math.max(dispW/img.width,dispH/img.height);
+  ctx.drawImage(img,(dispW-img.width*sc)/2,(dispH-img.height*sc)/2,img.width*sc,img.height*sc);
+  if(stLogoImg){
+    const ls=parseInt(document.getElementById('sLS').value)/100;
+    const lo=parseInt(document.getElementById('sLO').value)/100;
+    const lm=0;
+    const lw=dispW*ls,lh=lw*stLogoImg.height/stLogoImg.width;
+    const[lx,ly]=stGetLogoXY(stLogoPos,dispW,dispH,lw,lh,16);
+    ctx.globalAlpha=lo;ctx.drawImage(stLogoImg,lx,ly,lw,lh);ctx.globalAlpha=1;
+    document.getElementById('stLogoBadge').classList.add('visible');
+  }
+  const ovt=document.getElementById('stOvText').value;
+  if(ovt){
+    const fs=parseInt(document.getElementById('sOTS').value);
+    ctx.font=`600 ${fs}px DM Sans,sans-serif`;
+    ctx.fillStyle='rgba(0,0,0,0.45)';
+    const tw=ctx.measureText(ovt).width;
+    ctx.fillRect(dispW/2-tw/2-10,dispH-fs-18,tw+20,fs+12);
+    ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText(ovt,dispW/2,dispH-20);ctx.textAlign='left';
+  }
+}
+
+function stGetLogoXY(pos,cw,ch,lw,lh,m){
+  const map={'top-left':[m,m],'top-center':[(cw-lw)/2,m],'top-right':[cw-lw-m,m],'mid-left':[m,(ch-lh)/2],'center':[(cw-lw)/2,(ch-lh)/2],'mid-right':[cw-lw-m,(ch-lh)/2],'bot-left':[m,ch-lh-m],'bot-center':[(cw-lw)/2,ch-lh-m],'bot-right':[cw-lw-m,ch-lh-m]};
+  return map[pos]||[m,m];
+}
+
+// Playback
+function stTogglePlay(){
+  if(!stMediaItems.length)return;
+  stIsPlaying=!stIsPlaying;
+  const btn=document.getElementById('stPlayBtn');
+  if(stIsPlaying){btn.textContent='⏸';btn.classList.add('playing');if(stAudioEl){stAudioEl.volume=parseInt(document.getElementById('sVol').value)/100;stAudioEl.play().catch(()=>{})}; stStartPlay()}
+  else{btn.textContent='▶';btn.classList.remove('playing');if(stAudioEl)stAudioEl.pause();clearInterval(stPlayInt)}
+}
+function stStartPlay(){
+  clearInterval(stPlayInt);let el=0;const d=stMediaItems[stCurrentFrame]?.duration||4;let fd=d;
+  stPlayInt=setInterval(()=>{el+=.1;if(el>=fd){el=0;stCurrentFrame=(stCurrentFrame+1)%stMediaItems.length;fd=stMediaItems[stCurrentFrame]?.duration||4;stShowFrame(stCurrentFrame);stRenderList();stRenderTimeline()}stUpdProgress()},100);
+}
+function stUpdProgress(){
+  if(!stMediaItems.length)return;
+  const total=stMediaItems.reduce((a,i)=>a+i.duration,0);
+  const passed=stMediaItems.slice(0,stCurrentFrame).reduce((a,i)=>a+i.duration,0);
+  document.getElementById('stPbFill').style.width=(passed/total*100)+'%';
+  document.getElementById('stPbTime').textContent=`${stFmtTime(passed)} / ${stFmtTime(total)}`;
+}
+function stFmtTime(s){return`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`}
+function stSkipPrev(){stCurrentFrame=Math.max(0,stCurrentFrame-1);stShowFrame(stCurrentFrame);stRenderList();stRenderTimeline();stUpdProgress()}
+function stSkipNext(){stCurrentFrame=Math.min(stMediaItems.length-1,stCurrentFrame+1);stShowFrame(stCurrentFrame);stRenderList();stRenderTimeline();stUpdProgress()}
+function stSeek(e){if(!stMediaItems.length)return;const pct=e.offsetX/e.currentTarget.offsetWidth;const total=stMediaItems.reduce((a,i)=>a+i.duration,0);let t=0,idx=0;for(let i=0;i<stMediaItems.length;i++){if(t+stMediaItems[i].duration>pct*total){idx=i;break}t+=stMediaItems[i].duration;idx=i}stCurrentFrame=idx;stShowFrame(idx);stRenderList();stRenderTimeline();stUpdProgress()}
+
+function stRenderTimeline(){
+  const track=document.getElementById('stTlTrack');track.innerHTML='';
+  const total=stMediaItems.reduce((a,i)=>a+i.duration,0);
+  document.getElementById('stTlTotal').textContent=stFmtTime(total);
+  stMediaItems.forEach((item,idx)=>{
+    const clip=document.createElement('div');
+    clip.className='tl-clip'+(idx===stCurrentFrame?' active':'');
+    clip.style.minWidth=Math.max(60,item.duration*16)+'px';
+    clip.innerHTML=`<img class="ct" src="${item.src}"><div class="cl">${item.name.substring(0,10)}</div><div class="cd">${item.duration}s</div>`;
+    clip.onclick=()=>{stCurrentFrame=idx;stShowFrame(idx);stRenderList();stRenderTimeline()};
+    track.appendChild(clip);
+    if(idx<stMediaItems.length-1){const sep=document.createElement('div');sep.className='tl-sep';sep.textContent='→';track.appendChild(sep)}
+  });
+}
+
+// Logo
+function stLoadLogo(e){
+  const file=e.target.files[0];if(!file)return;
+  const r=new FileReader();r.onload=ev=>{const img=new Image();img.onload=()=>{stLogoImg=img;const prev=document.getElementById('stLogoPreview');prev.src=ev.target.result;prev.style.display='block';document.getElementById('stLogoText').style.display='none';stUpdSummary();stRenderFrame()};img.src=ev.target.result};r.readAsDataURL(file);
+}
+function stSetLogoPos(pos,btn){stLogoPos=pos;document.querySelectorAll('.pos-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');stRenderFrame()}
+
+// Audio
+function stLoadAudio(e){
+  const file=e.target.files[0];if(!file)return;
+  if(stAudioEl){stAudioEl.pause();URL.revokeObjectURL(stAudioEl.src)}
+  stAudioEl=new Audio(URL.createObjectURL(file));stAudioEl.loop=true;stAudioEl.volume=parseInt(document.getElementById('sVol').value)/100;
+  document.getElementById('stAudioName').textContent=file.name;
+  const bars=document.getElementById('stAudioBars');bars.innerHTML='';
+  for(let i=0;i<18;i++){const b=document.createElement('div');b.className='audio-bar';b.style.animationDelay=(i*.04)+'s';b.style.animationDuration=(.4+Math.random()*.5)+'s';bars.appendChild(b)}
+  document.getElementById('stAudioInfo').style.display='block';stUpdSummary();
+}
+function stSetVol(v){document.getElementById('vVol').textContent=v+'%';if(stAudioEl)stAudioEl.volume=v/100}
+
+// Teleprompter
+function stToggleTp(){
+  stTpActive=!stTpActive;
+  const ov=document.getElementById('stTpOverlay');const btn=document.getElementById('stTpBtn');
+  if(stTpActive){ov.classList.add('visible');btn.textContent='⏸ Pausar';btn.classList.add('active');stStartTp();stUpdSummary()}
+  else{ov.classList.remove('visible');btn.textContent='▶ Activar';btn.classList.remove('active');clearInterval(stTpInt)}
+}
+function stStartTp(){
+  clearInterval(stTpInt);const text=document.getElementById('stTpText').value;const words=text.split(' ');const speed=parseInt(document.getElementById('sTPS').value);const wpi=Math.max(1,Math.round(speed/3));let wi=0;
+  stTpInt=setInterval(()=>{if(wi>=words.length)wi=0;const start=Math.max(0,wi-12);const before=words.slice(start,wi).join(' ');const hl=words.slice(wi,wi+wpi).join(' ');const after=words.slice(wi+wpi,wi+wpi+8).join(' ');document.getElementById('stTpDisplay').innerHTML=`<span style="opacity:.5">${before}</span> <span class="tp-hl">${hl}</span> <span style="opacity:.5">${after}</span>`;wi+=wpi},Math.max(150,1100-speed*100));
+}
+function stResetTp(){clearInterval(stTpInt);stTpActive=false;document.getElementById('stTpOverlay').classList.remove('visible');document.getElementById('stTpBtn').textContent='▶ Activar';document.getElementById('stTpBtn').classList.remove('active')}
+function stUpdTpSpeed(){const v=parseInt(document.getElementById('sTPS').value);const labels=['Muy lento','Lento','Normal','Rápido','Muy rápido'];document.getElementById('vTPS').textContent=labels[Math.round((v-1)/2)]||'Normal';if(stTpActive){clearInterval(stTpInt);stStartTp()}}
+async function stGenTp(){
+  const btn=document.querySelector('#stab-tp .abtn');btn.textContent='⏳...';btn.disabled=true;
+  try{const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:'Genera texto de teleprompter profesional para presentar propiedad de VRpropiedades.cl en Papudo, Valparaíso. 90 segundos. Tono elegante. Solo el texto.'}]})});const data=await res.json();document.getElementById('stTpText').value=data.content?.map(i=>i.text||'').join('')||''}catch(e){alert('Error al generar.')}
+  btn.textContent='✦ Generar con IA';btn.disabled=false;
+}
+
+function setTrans(t,btn){stTransition=t;document.querySelectorAll('#stab-clips .gbtn').forEach(b=>b.classList.remove('active'));btn.classList.add('active')}
+function stSetFmt(el,fmt){stFmt=fmt;document.querySelectorAll('#stFmtGrid .exp-opt').forEach(o=>o.classList.remove('active'));el.classList.add('active');if(stMediaItems.length)stRenderFrame()}
+
+function stUpdSummary(){
+  const total=stMediaItems.reduce((a,i)=>a+i.duration,0);
+  document.getElementById('stSumPh').textContent=stMediaItems.length;
+  document.getElementById('stSumDur').textContent=stFmtTime(total);
+  document.getElementById('stSumLogo').textContent=stLogoImg?'Sí ✓':'No';
+  document.getElementById('stSumAudio').textContent=stAudioEl?'Sí ✓':'No';
+  document.getElementById('stSumTp').textContent=stTpActive?'Activo ✓':'No';
+}
+
+// Export Video
+async function stExportVideo(){
+  if(!stMediaItems.length)return;
+  showModal('Exportando Video','Generando fotogramas...');
+  const fmt=ST_FMTS[stFmt]||{w:1920,h:1080};const fps=30;
+  const canvas=document.createElement('canvas');canvas.width=fmt.w;canvas.height=fmt.h;const ctx=canvas.getContext('2d');
+  const frames=[];let totalFrames=0;stMediaItems.forEach(item=>totalFrames+=item.duration*fps);let rendered=0;
+  for(let i=0;i<stMediaItems.length;i++){
+    const item=stMediaItems[i];const fpf=item.duration*fps;
+    for(let f=0;f<fpf;f++){
+      const prog=f/fpf;ctx.clearRect(0,0,fmt.w,fmt.h);
+      const img=item.img;const sc=Math.max(fmt.w/img.width,fmt.h/img.height);
+      const zoom=1+prog*0.03;ctx.save();ctx.translate(fmt.w/2,fmt.h/2);ctx.scale(zoom,zoom);ctx.translate(-fmt.w/2,-fmt.h/2);ctx.drawImage(img,(fmt.w-img.width*sc)/2,(fmt.h-img.height*sc)/2,img.width*sc,img.height*sc);ctx.restore();
+      if(stLogoImg){const ls=parseInt(document.getElementById('sLS').value)/100;const lo=parseInt(document.getElementById('sLO').value)/100;const lw=fmt.w*ls,lh=lw*stLogoImg.height/stLogoImg.width;const[lx,ly]=stGetLogoXY(stLogoPos,fmt.w,fmt.h,lw,lh,20);ctx.globalAlpha=lo;ctx.drawImage(stLogoImg,lx,ly,lw,lh);ctx.globalAlpha=1}
+      const ovt=document.getElementById('stOvText').value;if(ovt){const fs=Math.round(fmt.w*parseInt(document.getElementById('sOTS').value)/900);ctx.font=`600 ${fs}px sans-serif`;ctx.fillStyle='rgba(0,0,0,0.45)';const tw=ctx.measureText(ovt).width;ctx.fillRect(fmt.w/2-tw/2-10,fmt.h-fs-26,tw+20,fs+14);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText(ovt,fmt.w/2,fmt.h-28);ctx.textAlign='left'}
+      frames.push(canvas.toDataURL('image/jpeg',.85));rendered++;
+      updModal(Math.round(rendered/totalFrames*80),`Fotograma ${rendered}/${totalFrames}`);
+      if(rendered%30===0)await new Promise(r=>setTimeout(r,0));
+    }
+  }
+  updModal(85,'Creando archivo...');
+  try{
+    const rc=document.createElement('canvas');rc.width=fmt.w;rc.height=fmt.h;const rctx=rc.getContext('2d');
+    const stream=rc.captureStream(fps);const chunks=[];
+    const recorder=new MediaRecorder(stream,{mimeType:'video/webm;codecs=vp9',videoBitsPerSecond:8000000});
+    recorder.ondataavailable=e=>{if(e.data.size>0)chunks.push(e.data)};
+    recorder.onstop=()=>{const blob=new Blob(chunks,{type:'video/webm'});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.download=`VRpropiedades_video_${stFmt}_${Date.now()}.webm`;link.href=url;link.click();updModal(100,'✓ Video exportado');document.getElementById('modalClose').style.display='inline-block'};
+    recorder.start();let fi=0;
+    const drawNext=()=>{if(fi>=frames.length){recorder.stop();return}const img=new Image();img.onload=()=>{rctx.drawImage(img,0,0);fi++;updModal(Math.round(85+fi/frames.length*15),`Finalizando...`);setTimeout(drawNext,1000/fps)};img.src=frames[fi]};
+    drawNext();
+  }catch(e){const link=document.createElement('a');link.download=`VRpropiedades_frame.jpg`;link.href=frames[0];link.click();updModal(100,'Formato webm no soportado. Se descargó el primer frame.');document.getElementById('modalClose').style.display='inline-block'}
+}
+
+async function stExportPhotos(){
+  if(!stMediaItems.length)return;
+  showModal('Exportando Fotos','Aplicando logo y texto...');
+  const fmt=ST_FMTS[stFmt]||{w:1920,h:1080};
+  const canvas=document.createElement('canvas');canvas.width=fmt.w;canvas.height=fmt.h;const ctx=canvas.getContext('2d');
+  for(let i=0;i<stMediaItems.length;i++){
+    const item=stMediaItems[i];const img=item.img;const sc=Math.max(fmt.w/img.width,fmt.h/img.height);
+    ctx.clearRect(0,0,fmt.w,fmt.h);ctx.drawImage(img,(fmt.w-img.width*sc)/2,(fmt.h-img.height*sc)/2,img.width*sc,img.height*sc);
+    if(stLogoImg){const ls=parseInt(document.getElementById('sLS').value)/100;const lo=parseInt(document.getElementById('sLO').value)/100;const lw=fmt.w*ls,lh=lw*stLogoImg.height/stLogoImg.width;const[lx,ly]=stGetLogoXY(stLogoPos,fmt.w,fmt.h,lw,lh,20);ctx.globalAlpha=lo;ctx.drawImage(stLogoImg,lx,ly,lw,lh);ctx.globalAlpha=1}
+    const ovt=document.getElementById('stOvText').value;if(ovt){const fs=Math.round(fmt.w*parseInt(document.getElementById('sOTS').value)/900);ctx.font=`600 ${fs}px sans-serif`;ctx.fillStyle='rgba(0,0,0,0.45)';const tw=ctx.measureText(ovt).width;ctx.fillRect(fmt.w/2-tw/2-10,fmt.h-fs-26,tw+20,fs+14);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText(ovt,fmt.w/2,fmt.h-28);ctx.textAlign='left'}
+    const link=document.createElement('a');link.download=`VRpropiedades_${i+1}_${item.name}`;link.href=canvas.toDataURL('image/jpeg',.92);link.click();
+    await new Promise(r=>setTimeout(r,300));
+    updModal(Math.round((i+1)/stMediaItems.length*100),`Foto ${i+1}/${stMediaItems.length}`);
+  }
+  updModal(100,'✓ Fotos exportadas');document.getElementById('modalClose').style.display='inline-block';
+}
+
+function stSaveProject(){const data={items:stMediaItems.map(i=>({name:i.name,src:i.src,duration:i.duration})),transition:stTransition,fmt:stFmt};const blob=new Blob([JSON.stringify(data)],{type:'application/json'});const link=document.createElement('a');link.download=`VRpropiedades_proyecto_${Date.now()}.json`;link.href=URL.createObjectURL(blob);link.click()}
+function stClear(){if(!confirm('¿Limpiar todo el proyecto?'))return;stMediaItems=[];stLogoImg=null;stAudioEl=null;stCurrentFrame=0;stIsPlaying=false;clearInterval(stPlayInt);clearInterval(stTpInt);document.getElementById('stMediaList').innerHTML='';document.getElementById('stTlTrack').innerHTML='';document.getElementById('stCanvas').style.display='none';document.getElementById('stEmpty').style.display='';document.getElementById('stExportVideoBtn').disabled=true;document.getElementById('stExportPhotosBtn').disabled=true;document.getElementById('stAudioInfo').style.display='none';document.getElementById('stLogoBadge').classList.remove('visible');stUpdSummary()}
+
+// ══════════════════════════════════
+// MODAL
+// ══════════════════════════════════
+function showModal(title,desc){document.getElementById('exportModal').classList.add('visible');document.getElementById('modalTitle').textContent=title;document.getElementById('modalDesc').textContent=desc;document.getElementById('modalProg').style.width='0%';document.getElementById('modalSt').textContent='Iniciando...';document.getElementById('modalClose').style.display='none'}
+function updModal(pct,st){document.getElementById('modalProg').style.width=pct+'%';document.getElementById('modalSt').textContent=st}
+function closeModal(){document.getElementById('exportModal').classList.remove('visible')}
+</script>
+</body>
+</html>
